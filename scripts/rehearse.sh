@@ -7,7 +7,7 @@ PORT="${PORT:-8597}"
 FORK="${BSC_TESTNET_RPC_URL:-https://bsc-testnet-rpc.publicnode.com}"
 LOCAL="http://127.0.0.1:$PORT"
 # A key only this local copy knows.
-KEY=$(cast keccak "quits rehearsal")
+KEY=$(cast keccak "round rehearsal")
 FROM=$(cast wallet address "$KEY")
 
 if cast chain-id --rpc-url "$LOCAL" >/dev/null 2>&1; then

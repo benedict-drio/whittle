@@ -13,7 +13,7 @@ contract NettingRulesTest is NettingBase {
         _owe(0, 1, 100e6);
         _owe(1, 2, 60e6);
         _sealAll();
-        _clearAll();
+        _netAll();
     }
 
     function readU64(euint64 v, uint256 key) external returns (uint64) {
@@ -112,7 +112,7 @@ contract NettingRulesTest is NettingBase {
         _open(4, true);
         _randomDebts(1);
         _sealAll();
-        _clearAll();
+        _netAll();
         _fundAll();
         _settle();
         assertEq(euint64.unwrap(house.round(id).gross), bytes32(0));
@@ -122,14 +122,14 @@ contract NettingRulesTest is NettingBase {
         _open(6, false);
         _randomDebts(1);
         _sealAll();
-        _clearAll();
+        _netAll();
         assertEq(euint64.unwrap(house.round(id).gross), bytes32(0));
     }
 
     function test_totalsStaySealedUntilTheRoundSettles() public {
         _open(6, true);
         _sealAll();
-        _clearAll();
+        _netAll();
         euint64 gross = house.round(id).gross;
         vm.expectRevert();
         this.readPublic(gross);
@@ -223,7 +223,7 @@ contract NettingRulesTest is NettingBase {
         id = house.open(members, 1 days, 1 days, false);
         _owe(0, 1, START); // more than member 0 has left
         _sealAll();
-        _clearAll();
+        _netAll();
         _fundAll();
         house.requestOutcome(id);
         vm.expectRevert();
@@ -301,7 +301,7 @@ contract NettingRulesTest is NettingBase {
         _seal(0);
         _seal(1);
         skip(1 days + 1);
-        house.clear(id, 4);
+        house.net(id, 4);
         assertEq(uint8(house.round(id).phase), uint8(NettingHouse.Phase.Cancelled));
     }
 
@@ -310,7 +310,7 @@ contract NettingRulesTest is NettingBase {
         absent[3] = true;
         _sealAll();
         skip(1 days + 1);
-        _clearAll();
+        _netAll();
         vm.prank(members[3]);
         vm.expectRevert(abi.encodeWithSelector(NettingHouse.DidNotSeal.selector, members[3]));
         house.fund(id);
@@ -324,15 +324,15 @@ contract NettingRulesTest is NettingBase {
         house.fund(id);
     }
 
-    function test_clearNeedsWork() public {
+    function test_netNeedsWork() public {
         _open(3, false);
         _sealAll();
         vm.expectRevert(NettingHouse.NothingToDo.selector);
-        house.clear(id, 0);
-        _clearAll();
+        house.net(id, 0);
+        _netAll();
         vm.expectRevert(abi.encodeWithSelector(NettingHouse.WrongPhase.selector, NettingHouse.Phase.Funding));
-        house.clear(id, 1);
+        house.net(id, 1);
         vm.expectRevert(abi.encodeWithSelector(NettingHouse.WrongPhase.selector, NettingHouse.Phase.None));
-        house.clear(99, 1);
+        house.net(99, 1);
     }
 }

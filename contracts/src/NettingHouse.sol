@@ -22,7 +22,7 @@ contract NettingHouse is ZamaMultiChainConfig, ReentrancyGuardTransient {
     enum Phase {
         None,
         Open, // members seal their rows
-        Clearing, // anyone cranks the encrypted arithmetic
+        Netting, // anyone cranks the encrypted arithmetic
         Funding, // members pay in
         Settled, // everyone funded: positions are paid out
         Cancelled // deposits go back
@@ -80,7 +80,7 @@ contract NettingHouse is ZamaMultiChainConfig, ReentrancyGuardTransient {
 
     event RoundOpened(uint256 indexed roundId, address indexed openedBy, address[] members, uint40 sealBy);
     event RowSealed(uint256 indexed roundId, address indexed member);
-    event ClearingStarted(uint256 indexed roundId, uint256 sealedCount);
+    event NettingStarted(uint256 indexed roundId, uint256 sealedCount);
     event FundingStarted(uint256 indexed roundId, uint40 fundBy);
     event Funded(uint256 indexed roundId, address indexed member);
     event OutcomeRequested(uint256 indexed roundId, bytes32 handle);
@@ -108,7 +108,7 @@ contract NettingHouse is ZamaMultiChainConfig, ReentrancyGuardTransient {
     // ------------------------------------------------------------------ open
 
     /// @notice Open a round for a fixed list of members. The opener gets no special rights.
-    /// @param publishTotals Whether the round's two totals (debts cleared, dollars moved) become public when it settles.
+    /// @param publishTotals Whether the round's two totals (debts netted, dollars moved) become public when it settles.
     ///        Fixed before anyone seals, so sealing a row is agreeing to it. Ignored below `MIN_FOR_TOTALS` sealed rows.
     function open(address[] calldata members, uint32 sealWindow, uint32 fundWindow, bool publishTotals)
         external
@@ -170,12 +170,12 @@ contract NettingHouse is ZamaMultiChainConfig, ReentrancyGuardTransient {
         emit RowSealed(roundId, msg.sender);
     }
 
-    // ----------------------------------------------------------------- clear
+    // ------------------------------------------------------------------- net
 
     /// @notice Run up to `maxSteps` steps of the encrypted arithmetic. Anyone may call it; it reveals nothing.
     /// @dev One step per member to match its debts, then one per member to work out its position. Members who did not
     ///      seal are left out, so a no-show cannot stall the others.
-    function clear(uint256 roundId, uint256 maxSteps) external {
+    function net(uint256 roundId, uint256 maxSteps) external {
         Round storage r = _rounds[roundId];
         uint256 n = _members[roundId].length;
 
@@ -186,10 +186,10 @@ contract NettingHouse is ZamaMultiChainConfig, ReentrancyGuardTransient {
                 emit RoundCancelled(roundId);
                 return;
             }
-            r.phase = Phase.Clearing;
-            emit ClearingStarted(roundId, r.sealedCount);
+            r.phase = Phase.Netting;
+            emit NettingStarted(roundId, r.sealedCount);
         }
-        if (r.phase != Phase.Clearing) revert WrongPhase(r.phase);
+        if (r.phase != Phase.Netting) revert WrongPhase(r.phase);
         if (maxSteps == 0) revert NothingToDo();
 
         uint256 step = r.cursor;

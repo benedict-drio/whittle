@@ -1,5 +1,5 @@
 // Runs one whole round on BSC testnet: five firms seal their debts with Zama's live encryption,
-// the contract clears them, everyone funds, the round settles, and each firm decrypts what
+// the contract nets them, everyone funds, the round settles, and each firm decrypts what
 // happened to its own balance. The result is compared with plain netting done here.
 //
 //   HOUSE_ADDRESS=0x… node --env-file=../.env.local src/round.ts [--save]
@@ -85,7 +85,7 @@ const deployerKey = env("DEPLOYER_PRIVATE_KEY") as Hex;
 const deployer = privateKeyToAccount(deployerKey);
 // The firms' keys come from the deployer's, so gas and test dollars left in them can be reused.
 const firms = FIRMS.map((name) =>
-  privateKeyToAccount(keccak256(concatHex([deployerKey, stringToHex(`quits round script, firm ${name}`)]))),
+  privateKeyToAccount(keccak256(concatHex([deployerKey, stringToHex(`round script, firm ${name}`)]))),
 );
 if ((await chain.readContract({ address: house, abi: houseAbi, functionName: "TOKEN" })) !== CUSDC) {
   throw new Error("That contract does not hold the confidential test dollar");
@@ -229,11 +229,11 @@ async function main() {
   });
   log("all rows sealed");
 
-  // 3. Clear, a few steps per transaction to stay under Zama's compute cap.
+  // 3. Net, a few steps per transaction to stay under Zama's compute cap.
   while ((await readRound(roundId)).phase < Phase.Funding) {
-    await send("clear", deployer, { address: house, abi: houseAbi, functionName: "clear", args: [roundId, 3n] });
+    await send("net", deployer, { address: house, abi: houseAbi, functionName: "net", args: [roundId, 3n] });
   }
-  log("cleared");
+  log("netted");
 
   // 4. Only the firm itself, not the opener or another firm, may read its position.
   const seats = await each((i) => readSeat(roundId, i));
@@ -322,7 +322,7 @@ async function main() {
     const totals = await whenReady("the public totals were decrypted", () =>
       sdks[0]!.decryption.decryptPublicValues([end.gross, end.moved], { proof: false }),
     );
-    expect(`public total cleared: ${show(gross)}`, totals[end.gross] === gross);
+    expect(`public total owed: ${show(gross)}`, totals[end.gross] === gross);
     expect(`public total moved: ${show(moved)}`, totals[end.moved] === moved);
   }
 
@@ -342,7 +342,7 @@ async function main() {
       house,
       roundId: roundId.toString(),
       firms: Object.fromEntries(FIRMS.map((name, i) => [name, firms[i]!.address])),
-      clearedMicroDollars: gross.toString(),
+      owedMicroDollars: gross.toString(),
       movedMicroDollars: moved.toString(),
       seconds,
       gasUsed: gasUsed.toString(),

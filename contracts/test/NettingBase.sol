@@ -88,8 +88,8 @@ abstract contract NettingBase is TestFhevm {
         }
     }
 
-    function _clearAll() internal {
-        while (house.round(id).phase != NettingHouse.Phase.Funding) house.clear(id, 4);
+    function _netAll() internal {
+        while (house.round(id).phase != NettingHouse.Phase.Funding) house.net(id, 4);
     }
 
     function _fund(uint256 i) internal {

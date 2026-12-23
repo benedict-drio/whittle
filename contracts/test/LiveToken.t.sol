@@ -55,7 +55,7 @@ contract LiveTokenTest is NettingBase {
         _owe(1, 2, 450e6);
         _owe(2, 0, 400e6);
         _sealAll();
-        _clearAll();
+        _netAll();
         _fundAll();
         _settle();
         _releaseAll();

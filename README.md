@@ -1,4 +1,4 @@
-# Quits
+# Whittle
 
 Firms that owe each other cancel their debts under encryption and move only the difference.
 
@@ -6,7 +6,7 @@ An early build for BNB Smart Chain testnet, using the Zama Protocol. Not deploye
 
 ## How a round works
 1. **Seal.** Every member encrypts what it owes, and is owed by, every other member. Zeros are sealed too, so a row does not show who trades with whom.
-2. **Clear.** The contract matches the two sides of each debt and works out each member's position, all on encrypted numbers. A debt counts only if both sides sealed the same amount.
+2. **Net.** The contract matches the two sides of each debt and works out each member's position, all on encrypted numbers. A debt counts only if both sides sealed the same amount.
 3. **Fund.** Every member makes the same call. Members in debt pay in; for the rest it moves an encrypted zero.
 4. **Settle.** One answer becomes public: did everyone pay in full? If yes, positions are paid out. If not by the deadline, everyone is refunded.
 
@@ -18,6 +18,15 @@ Who the members are, when they act, and whether the round settled. Rounds with f
 - Funding a second time suggests to onlookers that a member was short the first time.
 - All the other members together can work out one member's position, because they are its counterparties.
 
+## The app
+`web/` has the landing page and an example round you can play with: sit at any of five desks, change the amounts it can see, and watch what it would pay or receive. It runs in the browser with plain arithmetic. Sealing real numbers opens once the contract is deployed.
+
+```sh
+cd web
+pnpm install
+pnpm dev
+```
+
 ## Run the tests
 You need [Foundry](https://getfoundry.sh) and [pnpm](https://pnpm.io).
 
@@ -25,7 +34,7 @@ You need [Foundry](https://getfoundry.sh) and [pnpm](https://pnpm.io).
 ./scripts/ci.sh
 ```
 
-That installs the pinned packages and runs the formatter, the linter, the build, every test and the script checks. To also run a round in the test dollar deployed on BSC testnet, on a fork of that chain:
+That installs the pinned packages and runs the formatter, the linter, every test, the script checks and the app's build. To also run a round in the test dollar deployed on BSC testnet, on a fork of that chain:
 
 ```sh
 cd contracts

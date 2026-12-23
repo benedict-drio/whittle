@@ -9,7 +9,7 @@ import {NettingBase} from "./NettingBase.sol";
 contract NettingRoundsTest is NettingBase {
     function _runRound() internal {
         _sealAll();
-        _clearAll();
+        _netAll();
         _fundAll();
         _settle();
         _releaseAll();
@@ -51,7 +51,7 @@ contract NettingRoundsTest is NettingBase {
         _owe(1, 2, 70e6);
         creditorSays[0][1] = 105e6;
         _sealAll();
-        _clearAll();
+        _netAll();
         assertFalse(decrypt(house.matchOf(id, members[0], members[1]), address(house), keys[0]), "debtor told");
         assertFalse(decrypt(house.matchOf(id, members[0], members[1]), address(house), keys[1]), "creditor told");
         assertTrue(decrypt(house.matchOf(id, members[1], members[2]), address(house), keys[2]));
@@ -77,7 +77,7 @@ contract NettingRoundsTest is NettingBase {
         _owe(0, 1, 40_000_000e6);
         _owe(0, 2, type(uint64).max - 40_000_000e6 + 1);
         _sealAll();
-        _clearAll();
+        _netAll();
         assertFalse(plaintextOf(house.matchOf(id, members[0], members[2])), "over the cap");
         _fundAll();
         _settle();
@@ -93,7 +93,7 @@ contract NettingRoundsTest is NettingBase {
             _owe(0, j, max);
         }
         _sealAll();
-        _clearAll();
+        _netAll();
         assertEq(plaintextOf(house.seatOf(id, members[0]).toPay), uint256(max) * 15);
     }
 
@@ -104,9 +104,9 @@ contract NettingRoundsTest is NettingBase {
         absent[4] = true;
         _sealAll();
         vm.expectRevert(NettingHouse.TooEarly.selector);
-        house.clear(id, 1);
+        house.net(id, 1);
         skip(1 days + 1);
-        _clearAll();
+        _netAll();
         _fundAll();
         _settle();
         _releaseAll();
@@ -128,14 +128,14 @@ contract NettingRoundsTest is NettingBase {
         _open(3, false);
         _owe(0, 1, 10e6);
         _sealAll();
-        _clearAll();
+        _netAll();
         _fundAll();
         uint256 first = id;
         id = house.open(members, 1 days, 1 days, false);
         _owe(0, 1, 0);
         _owe(1, 2, 40e6);
         _sealAll();
-        _clearAll();
+        _netAll();
         _fundAll();
         _settle();
         _releaseAll();
@@ -180,13 +180,13 @@ contract NettingRoundsTest is NettingBase {
         _sealAll();
         resetHCU();
         while (house.round(id).cursor < 16) {
-            house.clear(id, 1);
+            house.net(id, 1);
             if (house.round(id).cursor == 16) _meter("match one row, 16 members");
             else resetHCU();
         }
-        house.clear(id, 1);
+        house.net(id, 1);
         _meter("one position");
-        _clearAll();
+        _netAll();
         resetHCU();
         _fund(0);
         _meter("fund");

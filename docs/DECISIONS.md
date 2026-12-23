@@ -25,3 +25,19 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** in a three-member round, the total of all debts gives each member the debts between the other two.
 **Decision:** the opener fixes the choice before anyone seals, and rounds with fewer than 5 sealed rows never publish.
 **Consequences:** in larger rounds a member still learns the sum of the debts it is not party to.
+
+## D-006 · The name is Whittle · 2026-12-23 · accepted
+**Context:** the product cuts a pile of debts down to a small payment.
+**Decision:** call it Whittle. A search on 2026-12-23 found no payments or crypto product with the name; some small, unrelated developer tools use it.
+**Consequences:** the contract keeps its descriptive name, NettingHouse. Its netting step is `net()`, because Zama's documentation uses "clear" for decrypted values.
+
+## D-007 · A carved block and a board of keys · 2026-12-23 · accepted
+**Context:** netting is hard to picture, and what stays hidden is harder.
+**Decision:** the landing page shows a block with one layer for each debt, carved so its waist is to the block as what moves is to what was owed. The example round is a board of keys, where a desk can read only its own row and column.
+**Alternatives:** two other directions, also rendered in 3D: cords strung between the desks, and a full-screen keyboard.
+**Consequences:** the block arrives as a picture and becomes live 3D when ready, so the page works without WebGL or JavaScript.
+
+## D-008 · Red Hat Display and Red Hat Text · 2026-12-23 · accepted
+**Context:** the product is mostly money figures, which must be clear and line up in columns.
+**Decision:** Red Hat Display for headings and figures, Red Hat Text for reading, Stack Sans Notch for the name only. All three are under the SIL Open Font License.
+**Alternatives:** five other families, set side by side on the real screen. Some had digits that did not align, others uneven spacing around "$" and ",".

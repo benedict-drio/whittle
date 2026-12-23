@@ -9,7 +9,7 @@ export const houseAbi = parseAbi([
   "function SETTLE_GRACE() view returns (uint32)",
   "function open(address[] members, uint32 sealWindow, uint32 fundWindow, bool publishTotals) returns (uint256)",
   "function seal(uint256 roundId, bytes32[] owes, bytes32[] owed, bytes inputProof)",
-  "function clear(uint256 roundId, uint256 maxSteps)",
+  "function net(uint256 roundId, uint256 maxSteps)",
   "function fund(uint256 roundId)",
   "function requestOutcome(uint256 roundId)",
   "function settle(uint256 roundId, bytes decryptionProof)",
@@ -27,7 +27,7 @@ export const houseAbi = parseAbi([
   "error AlreadyReleased(address member)",
 ]);
 
-export const Phase = { Open: 1, Clearing: 2, Funding: 3, Settled: 4, Cancelled: 5 } as const;
+export const Phase = { Open: 1, Netting: 2, Funding: 3, Settled: 4, Cancelled: 5 } as const;
 
 export const tokenAbi = parseAbi([
   "function mint(address to, uint256 amount)",

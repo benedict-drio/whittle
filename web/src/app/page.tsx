@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { Billet } from "../components/Billet.tsx";
+import { dollars, EXAMPLE, net } from "../lib/round.ts";
+
+const { owed, moved, desks } = net(EXAMPLE);
+const agreed = EXAMPLE.debtor.flatMap((row, d) => row.filter((amount, c) => amount > 0n && amount === EXAMPLE.creditor[d]?.[c]));
+const words = ["no", "one", "two", "three", "four", "five", "six", "seven"];
+
+const READERS = ["That desk", "The other side", "Others"];
+const SIGHT: [string, string[]][] = [
+  ["Who is in the round", ["Yes", "Yes", "Yes"]],
+  ["The amount of a debt", ["Yes", "Yes", "Hidden"]],
+  ["Whether a debt matched", ["Yes", "Yes", "Hidden"]],
+  ["What a desk pays or receives", ["Yes", "Hidden", "Hidden"]],
+  ["Whether the round settled", ["Yes", "Yes", "Yes"]],
+];
+
+export default function Home() {
+  return (
+    <>
+      <section className="hero">
+        <div className="say">
+          <h1>
+            Owe {dollars(owed)}.
+            <br />
+            Move {dollars(moved)}.
+          </h1>
+          <p className="lede">Trading desks cancel what they owe each other, under encryption, and pay only the difference.</p>
+          <Link className="go" href="/play">
+            Try the example
+          </Link>
+          <p className="note">
+            One round: {words[desks.length]} desks, {words[agreed.length]} debts. No wallet needed.
+          </p>
+        </div>
+        <Billet debts={agreed.map((amount) => Number(amount / 1_000_000n))} moved={Number(moved / 1_000_000n)} />
+      </section>
+
+      <section className="block" aria-labelledby="sight">
+        <h2 id="sight">Who can read what</h2>
+        <p className="lede">No desk and no operator sees the whole picture. The sums are done on encrypted numbers.</p>
+        <div className="sheet">
+          <table aria-labelledby="sight">
+            <thead>
+              <tr>
+                <td />
+                {READERS.map((r) => (
+                  <th key={r} scope="col">
+                    {r}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {SIGHT.map(([what, who]) => (
+                <tr key={what}>
+                  <th scope="row">{what}</th>
+                  {who.map((answer, i) => (
+                    <td key={READERS[i]} data-hidden={answer === "Hidden" || undefined}>
+                      <span>{answer}</span>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="fine">
+          A round of five or more desks can agree, before anyone seals, to publish two totals when it settles. All the other desks
+          together could work out one desk’s position, because they are the other side of its debts. Whittle relies on the Zama
+          Protocol to decrypt only what the contract allows.
+        </p>
+      </section>
+
+      <section className="block" aria-labelledby="steps">
+        <h2 id="steps">How a round goes</h2>
+        <ol className="steps">
+          <li>
+            <h3>Seal</h3>
+            <p>Each desk encrypts what it owes, and is owed by, every other desk. Blanks are sealed as zeros, so a quiet desk looks like a busy one.</p>
+          </li>
+          <li>
+            <h3>Net</h3>
+            <p>A debt counts only when both desks sealed the same amount. If they did not, those two desks can see it, and nobody else can.</p>
+          </li>
+          <li>
+            <h3>Fund</h3>
+            <p>Every desk makes the same payment call, even when it owes nothing, so making the call does not show who owes.</p>
+          </li>
+          <li>
+            <h3>Settle</h3>
+            <p>One answer becomes public: did everyone pay in full? If yes, each desk is paid. If not by the deadline, everyone gets their money back.</p>
+          </li>
+        </ol>
+      </section>
+    </>
+  );
+}

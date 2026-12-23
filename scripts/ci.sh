@@ -10,4 +10,8 @@ forge test
 cd ../e2e
 pnpm install --frozen-lockfile
 pnpm check
+cd ../web
+pnpm install --frozen-lockfile
+pnpm check
+pnpm build
 echo "All checks passed."

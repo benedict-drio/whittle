@@ -4,8 +4,8 @@ Proofs are append-only. Claims are re-checked against live state before anything
 ## Claims
 | # | Claim | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
-| C-1 | Firms that owe each other cancel their debts under encryption and move only the difference | README | E-001, E-002 | qualified: local tests and a fork, not yet on testnet | 2026-12-23 |
-| C-2 | Nobody but the two parties can see whether a debt exists or matched | nowhere yet | E-001 | qualified: membership and timing are public, and calling fund a second time suggests a member was short | 2026-12-23 |
+| C-1 | Firms that owe each other cancel their debts under encryption and move only the difference | README, site | E-001, E-002 | qualified: local tests and a fork, not yet on testnet | 2026-12-23 |
+| C-2 | Nobody but the two parties can see whether a debt exists or matched | site, as a table of who can read what | E-001 | qualified: membership and timing are public, and calling fund a second time suggests a member was short | 2026-12-23 |
 
 ## Proofs
 | # | Date | Shows | Proof |
@@ -14,4 +14,4 @@ Proofs are append-only. Claims are re-checked against live state before anything
 | E-002 | 2026-12-23 | A three-member round settles in the deployed cUSDCMock, on a fork of BSC testnet | `BSC_FORK=true forge test --match-contract LiveToken` |
 | E-003 | 2026-12-23 | Rows of 4, 10 and 30 numbers, encrypted by Zama's live service, are accepted by the verifier on BSC testnet. It refuses the same numbers from another account or for another contract. Read-only calls | `pnpm encryption` in e2e |
 | E-004 | 2026-12-23 | Zama's live service decrypts public values on BSC testnet with a proof the chain accepts. The chain refuses a changed answer. Yes/no answers are encoded the way NettingHouse encodes them. Tested on other contracts' values, not on a round of ours | `pnpm decryption` in e2e |
-| E-005 | 2026-12-23 | A five-firm round with live Zama encryption runs through open, seal, clear, fund, cancel and refund on a local copy of BSC testnet. It does not show settlement or any decrypted result | `./scripts/rehearse.sh` |
+| E-005 | 2026-12-23 | A five-firm round with live Zama encryption runs through open, seal, net, fund, cancel and refund on a local copy of BSC testnet. It does not show settlement or any decrypted result | `./scripts/rehearse.sh` |

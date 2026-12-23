@@ -41,6 +41,6 @@ Input proofs are 326 bytes for 4 numbers, 518 for 10 and 1,158 for 30.
 - The first deposit a contract ever receives emits one event fewer. That depends on order, not on who sends it.
 - The Zama SDK's encryption threads keep a Node process alive after `terminate()`. Scripts must exit explicitly.
 - One first encryption took 110 s instead of about 13, cause unknown. An app should do Zama's setup at page load and show progress.
-- A rehearsal takes about three minutes. About one is the clear step, probably because the local copy reads contract state from the public RPC as it goes. Not a measure of live speed.
+- A rehearsal takes about three minutes. About one is the netting step, probably because the local copy reads contract state from the public RPC as it goes. Not a measure of live speed.
 - bsc-testnet-rpc.publicnode.com limits log queries to 10,000 blocks. bsc-testnet.drpc.org failed 12 of 60 requests.
 - anvil charges 1 gwei by default. BSC testnet's price was 0.1 gwei.
