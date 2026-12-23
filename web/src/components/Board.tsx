@@ -42,6 +42,7 @@ export function Board() {
   const [said, setSaid] = useState<Said>(EXAMPLE);
   const [typing, setTyping] = useState<{ cell: string; text: string } | null>(null);
   const [problem, setProblem] = useState<{ cell: string; text: string } | null>(null);
+  const seats = useRef<HTMLFieldSetElement>(null);
   const board = useRef<HTMLTableElement>(null);
   const id = useId();
   const outside = seat === OUTSIDER;
@@ -65,16 +66,30 @@ export function Board() {
     });
   }
 
+  // On a slow connection someone can pick a desk or type before this code arrives. Take that in, not only what comes after.
+  useEffect(() => {
+    for (const key of board.current?.querySelectorAll<HTMLInputElement>("input.key") ?? []) {
+      if (key.value === key.defaultValue) continue;
+      const [d, c] = key.dataset.cell!.split("-").map(Number);
+      setTyping({ cell: key.dataset.cell!, text: key.value });
+      finish(d!, c!, key.value);
+    }
+    const chosen = seats.current?.querySelector<HTMLInputElement>("input:checked");
+    if (chosen) setSeat(Number(chosen.value));
+    // Only on arrival: from here on React hears every change itself.
+  }, []);
+
   const position = outside ? null : preview(said, seat);
   return (
     <div className="table">
-      <fieldset className="seats">
+      <fieldset className="seats" ref={seats}>
         <legend>Where you sit</legend>
         {SEATS.map((name, i) => (
           <label key={name}>
             <input
               type="radio"
               name={`${id}-seat`}
+              value={i}
               checked={seat === i}
               onChange={() => {
                 setSeat(i);
@@ -132,6 +147,7 @@ export function Board() {
                     <td key={cell}>
                       <input
                         className="key"
+                        data-cell={cell}
                         data-zero={(!editing && amount === 0n) || undefined}
                         ref={turnOver}
                         style={{ "--chars": Math.max(4, shown.length) } as React.CSSProperties}

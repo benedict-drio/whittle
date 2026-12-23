@@ -2,7 +2,9 @@
 
 Firms that owe each other cancel their debts under encryption and move only the difference.
 
-An early build for BNB Smart Chain testnet, using the Zama Protocol. Not deployed yet and not audited.
+An early build for BNB Smart Chain testnet, using the Zama Protocol. The contract is not deployed yet and has not been audited.
+
+**Try the example round:** https://whittle-zeta.vercel.app/play
 
 ## How a round works
 1. **Seal.** Every member encrypts what it owes, and is owed by, every other member. Zeros are sealed too, so a row does not show who trades with whom.

@@ -27,6 +27,7 @@ export function Billet({ debts, moved }: { debts: readonly number[]; moved: numb
   useEffect(() => {
     let gone = false;
     let opened = false;
+    const arrived = performance.now();
     const start = async () => {
       try {
         const { mountBillet } = await import("../scene/billet.ts");
@@ -35,7 +36,6 @@ export function Billet({ debts, moved }: { debts: readonly number[]; moved: numb
         if (gone || !canvas.current) return;
         const fine = matchMedia("(min-width: 900px)").matches;
         scene.current = mountBillet(canvas.current, { debts, moved, font: family, fine, onRest });
-        const from = performance.now();
         scene.current.cut(progress.current);
         function onRest() {
           setState("live");
@@ -43,7 +43,8 @@ export function Billet({ debts, moved }: { debts: readonly number[]; moved: numb
           opened = true;
           // Once, and only for people who can enjoy it: grow the block back, then carve it while the slider follows.
           const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-          const slow = performance.now() - from > 2500;
+          // After four seconds people are reading, and a block that starts moving would only interrupt.
+          const slow = performance.now() - arrived > 4000;
           if (!calm && !slow && !document.hidden && scrollY < innerHeight / 2) opening.current = requestAnimationFrame(open);
         }
         let began = 0;
