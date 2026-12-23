@@ -1,4 +1,4 @@
-// One browser wallet, found the standard way (EIP-6963), on BSC testnet.
+// One browser wallet, found the standard way (EIP-6963).
 import {
   BaseError,
   ContractFunctionRevertedError,
@@ -11,15 +11,14 @@ import {
   type EIP1193Provider,
   type TransactionReceipt,
 } from "viem";
-import { bscTestnet } from "viem/chains";
-import { chain, EXPLORER, RPC_URL } from "./chain.ts";
+import { chain, EXPLORER, network, RPC_URL } from "./chain.ts";
 
 export type Found = { id: string; name: string; icon?: string; provider: EIP1193Provider };
 export type Wallet = { found: readonly Found[]; name?: string; account?: Address; rightChain: boolean };
 
 const RABBY = "io.rabby";
 const REMEMBER = "whittle.wallet";
-const CHAIN_HEX = `0x${bscTestnet.id.toString(16)}` as const;
+const CHAIN_HEX = `0x${network.id.toString(16)}` as const;
 
 let state: Wallet = { found: [], rightChain: false };
 let active: Found | undefined;
@@ -85,7 +84,7 @@ async function use(wallet: Found, account: Address) {
   active = wallet;
   // Wallets differ in letter case, and contract reads come back in mixed case. Keep one form.
   const accounts = (list: readonly Address[]) => (list[0] ? set({ account: getAddress(list[0]) }) : forget());
-  const chainId = (id: string) => set({ rightChain: Number(id) === bscTestnet.id });
+  const chainId = (id: string) => set({ rightChain: Number(id) === network.id });
   wallet.provider.on("accountsChanged", accounts);
   wallet.provider.on("chainChanged", chainId);
   unwatch = () => {
@@ -94,7 +93,7 @@ async function use(wallet: Found, account: Address) {
   };
   remember(wallet.id);
   const id = await wallet.provider.request({ method: "eth_chainId" });
-  set({ name: wallet.name, account: getAddress(account), rightChain: Number(id) === bscTestnet.id });
+  set({ name: wallet.name, account: getAddress(account), rightChain: Number(id) === network.id });
 }
 
 export function forget() {
@@ -124,33 +123,54 @@ export async function switchChain() {
     await provider.request({
       method: "wallet_addEthereumChain",
       params: [
-        { chainId: CHAIN_HEX, chainName: "BNB Smart Chain Testnet", nativeCurrency: bscTestnet.nativeCurrency, rpcUrls: [RPC_URL], blockExplorerUrls: [EXPLORER] },
+        { chainId: CHAIN_HEX, chainName: network.name, nativeCurrency: network.nativeCurrency, rpcUrls: [RPC_URL], blockExplorerUrls: [EXPLORER] },
       ],
     });
     await go();
   }
   const id = await provider.request({ method: "eth_chainId" });
-  set({ rightChain: Number(id) === bscTestnet.id });
+  set({ rightChain: Number(id) === network.id });
 }
 
-class NoGas extends Error {}
+/** Something went wrong that the page can already say in words. */
+export class Told extends Error {}
+
+/** For signing, and for the library that asks for signatures. Sending goes through `send`. */
+export function walletClient() {
+  if (!active || !state.account) throw new Told("Your wallet is no longer connected. Connect it and try again.");
+  return createWalletClient({ account: state.account, chain: network, transport: custom(active.provider) });
+}
+
+type Call = { address: Address; abi: Abi; functionName: string; args: readonly unknown[] };
+/** Some chains cap one transaction near 16.7 million gas (EIP-7825). This stays well under it. */
+const GAS_LIMIT = 12_000_000n;
+
+/** The largest `n` whose call fits in one transaction. Zama limits how much encrypted work one may do. */
+export async function largest(most: number, make: (n: number) => Call): Promise<number> {
+  for (let n = most; n > 1; n = Math.ceil(n / 2)) {
+    const gas = await chain.estimateContractGas({ ...make(n), account: state.account }).catch(() => undefined);
+    if (gas !== undefined && gas <= GAS_LIMIT) return n;
+  }
+  return 1;
+}
 
 let queue: Promise<unknown> = Promise.resolve();
 
 /** Sends one contract call and waits for it. One at a time: two at once would take the same nonce. */
-export function send(call: { address: Address; abi: Abi; functionName: string; args: readonly unknown[] }): Promise<TransactionReceipt> {
+export function send(call: Call): Promise<TransactionReceipt> {
   const run = async () => {
-    const account = state.account;
-    if (!active || !account) throw new Error("No wallet is connected");
+    const wallet = walletClient();
+    const account = wallet.account.address;
     if (!state.rightChain) await switchChain();
     // Simulating first turns a refusal into a named error before the wallet opens.
     const { request } = await chain.simulateContract({ ...call, account });
     // Some wallets offer several times what this chain charges, so name the price: today's, and a fifth more.
     const [price, gas, balance] = await Promise.all([chain.getGasPrice(), chain.estimateContractGas({ ...call, account }), chain.getBalance({ address: account })]);
     const gasPrice = (price * 12n) / 10n;
-    if (balance < gas * gasPrice) throw new NoGas();
-    const wallet = createWalletClient({ account, chain: bscTestnet, transport: custom(active.provider) });
-    const hash = await wallet.writeContract({ ...request, type: "legacy", gasPrice } as Parameters<typeof wallet.writeContract>[0]);
+    // What a step costs depends on what other desks did in the same block, so an exact estimate can fall short.
+    const limit = (gas * 13n) / 10n;
+    if (balance < limit * gasPrice) throw new Told("This wallet needs a little test BNB for the network fee.");
+    const hash = await wallet.writeContract({ ...request, type: "legacy", gasPrice, gas: limit } as Parameters<typeof wallet.writeContract>[0]);
     const receipt = await chain.waitForTransactionReceipt({ hash, timeout: 120_000 });
     if (receipt.status !== "success") throw new Error("The transaction failed onchain");
     return receipt;
@@ -164,25 +184,28 @@ const REFUSALS: Record<string, string> = {
   WrongPhase: "This round has moved past that step.",
   TooLate: "The time for that step has run out.",
   NotAMember: "This wallet is not in the round. Switch to an account that is.",
+  DidNotSeal: "This desk did not seal in time, so it was left out of the round.",
+  TooEarly: "It is too early for that step.",
+  NotEveryoneFunded: "Not every desk has funded yet.",
+  AlreadyReleased: "That desk has already been paid out.",
   BadMember: "One of those addresses cannot take part, or is listed twice.",
-  BadMemberCount: "A round needs between 3 and 16 members.",
+  BadMemberCount: "A round needs between 3 and 16 desks.",
 };
 
 /** What went wrong, and what to do about it, in words. */
 export function explain(error: unknown): string {
   const chainOf = (e: unknown): unknown[] => (e && typeof e === "object" ? [e, ...chainOf((e as { cause?: unknown }).cause)] : []);
   const codes = chainOf(error).map((e) => (e as { code?: unknown }).code);
-  if (codes.includes(4001)) return "You declined it in your wallet. Nothing was sent.";
+  if (codes.includes(4001) || (error instanceof Error && error.name === "SigningRejectedError")) return "You declined it in your wallet. Nothing was sent.";
   if (codes.includes(4100)) return "Your wallet is refusing this site. MetaMask does this to many vercel.app addresses. Rabby works.";
   if (codes.includes(-32002)) return "Your wallet already has a request open. Finish it there first.";
-  const noGas = "This wallet needs a little test BNB for the network fee.";
-  if (error instanceof NoGas) return noGas;
+  if (error instanceof Told) return error.message;
   if (error instanceof BaseError) {
     const refusal = error.walk((e) => e instanceof ContractFunctionRevertedError);
     const name = refusal instanceof ContractFunctionRevertedError ? refusal.data?.errorName : undefined;
     if (name && REFUSALS[name]) return REFUSALS[name];
-    if (error.walk((e) => e instanceof InsufficientFundsError)) return noGas;
+    if (error.walk((e) => e instanceof InsufficientFundsError)) return "This wallet needs a little test BNB for the network fee.";
   }
   console.warn(error);
-  return "BSC testnet did not answer. Check your connection and try again.";
+  return "The network did not answer. Check your connection and try again.";
 }

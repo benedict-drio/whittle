@@ -52,3 +52,7 @@ Input proofs are 326 bytes for 4 numbers, 518 for 10 and 1,158 for 30.
 - The SDK's browser worker gets 10 s to start by default, too short for a slow connection. The app raises it to 120 s.
 - MetaMask's site scanner rates whittle-zeta.vercel.app "BLOCK" (checked 2026-12-23), so MetaMask may refuse to work with the live site. Rabby connects to it with a "very low popularity" notice.
 - A dropped connection while Zama's library or key downloads fails the whole setup. The app tries three times before it says so.
+- To test decryption and settlement locally: `@fhevm/forge` puts a cleartext copy of Zama's contracts on a plain anvil node (chain 31337), and the SDK's `cleartext()` relayer reads it. Three things are needed. An empty contract at Foundry's cheatcode address, because the copy calls it. The gateway id and verifying addresses from `LibFhevmCleartextConfig.sol`, because the SDK's `anvil` preset has others. And `--block-time 1`, because a permit signed after the last block counts as from the future.
+- The gas a step needs depends on what others did in the same block. An exact estimate failed when four desks wrapped at once. The app adds 30%.
+- The token reverts if the payer has never held a balance, even for a payment of zero.
+- USDCMock mints at most 1,000,000 at a time.

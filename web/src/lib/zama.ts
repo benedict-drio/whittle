@@ -1,9 +1,8 @@
-// Encryption, done in the browser. The numbers never leave this page; what Zama and the chain get is
-// the encrypted version and a proof that it is well formed.
+// Zama's library in the browser. Encryption: the numbers never leave this page, only the encrypted version and a proof
+// that it is well formed. Decryption: a desk signs once to read its own numbers, and they are opened here.
 import type { ZamaSDK } from "@zama-fhe/sdk";
-import { parseAbi, type Address, type Hex } from "viem";
-import { bscTestnet } from "viem/chains";
-import { chain, EXECUTOR, RPC_URL } from "./chain.ts";
+import { parseAbi, type Account, type Address, type Chain, type Hex, type Transport, type WalletClient } from "viem";
+import { chain, EXECUTOR, zamaNetwork } from "./chain.ts";
 
 export type SealedRow = { handles: Hex[]; proof: Hex };
 /** Whose row it is, and the contract it is for. The encryption is useless to anyone else, or anywhere else. */
@@ -13,7 +12,11 @@ let started: Promise<ZamaSDK> | undefined;
 
 /** Loads Zama's library and public key, about 8 MB, once. Call it early: it is most of the wait. */
 export function warmUp(): Promise<ZamaSDK> {
-  started ??= loadPatiently().catch((error) => {
+  started ??= patiently(async () => {
+    const sdk = await load();
+    await sdk.relayer.fetchFheEncryptionKeyBytes();
+    return sdk;
+  }).catch((error) => {
     started = undefined;
     throw error;
   });
@@ -21,35 +24,32 @@ export function warmUp(): Promise<ZamaSDK> {
 }
 
 /** One dropped connection in 8 MB is common, so it is worth two more tries before saying so. */
-async function loadPatiently(tries = 3): Promise<ZamaSDK> {
+async function patiently<T>(attempt: () => Promise<T>, tries = 3): Promise<T> {
   try {
-    return await load();
+    return await attempt();
   } catch (error) {
     if (tries <= 1) throw error;
     await new Promise((done) => setTimeout(done, 1_000));
-    return loadPatiently(tries - 1);
+    return patiently(attempt, tries - 1);
   }
 }
 
-async function load() {
-  const [{ ZamaSDK, MemoryStorage, createConfig }, { ViemProvider }, { web }, { bscTestnet: preset }] = await Promise.all([
+async function load(wallet?: WalletClient<Transport, Chain, Account>) {
+  const [{ ZamaSDK, MemoryStorage, createConfig }, { ViemProvider, ViemSigner }, settings] = await Promise.all([
     import("@zama-fhe/sdk"),
     import("@zama-fhe/sdk/viem"),
-    import("@zama-fhe/sdk/web"),
-    import("@zama-fhe/sdk/chains"),
+    zamaNetwork(),
   ]);
-  const sdk = new ZamaSDK(
+  return new ZamaSDK(
     createConfig({
-      chains: [{ ...preset, network: RPC_URL }],
+      ...settings,
       provider: new ViemProvider({ publicClient: chain }),
+      ...(wallet && { signer: new ViemSigner({ walletClient: wallet }) }),
+      // In memory only: closing the page forgets the key that opens a desk's numbers, and the numbers.
       storage: new MemoryStorage(),
-      // The worker is a large file. Its ten-second default is too short for a slow connection.
-      relayers: { [bscTestnet.id]: web({ timeout: 180_000, offloadTimeouts: { spawn: 120_000 } }) },
       telemetry: false,
     }),
   );
-  await sdk.relayer.fetchFheEncryptionKeyBytes();
-  return sdk;
 }
 
 /** Encrypts one desk's row under a single proof. */
@@ -89,4 +89,61 @@ export async function chainAccepts({ handles, proof }: SealedRow, { member, hous
     }),
   );
   return verdicts.every(Boolean);
+}
+
+/** Zama computes a little behind the chain, so a fresh number may need a moment before it can be read. */
+async function whenReady<T>(attempt: () => Promise<T>): Promise<T> {
+  const giveUp = Date.now() + 120_000;
+  for (;;) {
+    try {
+      return await attempt();
+    } catch (error) {
+      if (Date.now() > giveUp) throw error;
+      console.info("Not readable yet, trying again.", error);
+      await new Promise((done) => setTimeout(done, 3_000));
+    }
+  }
+}
+
+let reader: { account: Address; sdk: Promise<ZamaSDK> } | undefined;
+
+/** Reads numbers only this desk may read. The first time, the wallet asks for a signature. It costs nothing. */
+export async function readMine(
+  wallet: WalletClient<Transport, Chain, Account>,
+  sources: readonly Address[],
+  wanted: readonly { encryptedValue: Hex; contractAddress: Address }[],
+  signed: () => void,
+): Promise<(handle: Hex) => bigint | boolean> {
+  const account = wallet.account.address;
+  if (reader?.account !== account) reader = { account, sdk: patiently(() => load(wallet)) };
+  const mine = reader;
+  const sdk = await mine.sdk.catch((error) => {
+    if (reader === mine) reader = undefined;
+    throw error;
+  });
+  await sdk.permits.grantPermit([...sources]);
+  signed();
+  const values = await whenReady(() => sdk.decryption.decryptValues([...wanted]));
+  return (handle) => values[handle] as bigint | boolean;
+}
+
+let onlooker: Promise<ZamaSDK> | undefined;
+const watch = () =>
+  (onlooker ??= patiently(() => load()).catch((error) => {
+    onlooker = undefined;
+    throw error;
+  }));
+
+/** Reads one public yes or no, with the proof the contract asks for. */
+export async function readAnswer(handle: Hex): Promise<{ yes: boolean; proof: Hex }> {
+  const sdk = await watch();
+  const { clearValues, decryptionProof } = await whenReady(() => sdk.decryption.decryptPublicValues([handle]));
+  return { yes: clearValues[handle] === true, proof: decryptionProof };
+}
+
+/** Reads amounts the round agreed to publish. */
+export async function readPublished(handles: readonly Hex[]): Promise<bigint[]> {
+  const sdk = await watch();
+  const values = await whenReady(() => sdk.decryption.decryptPublicValues([...handles], { proof: false }));
+  return handles.map((handle) => values[handle] as bigint);
 }

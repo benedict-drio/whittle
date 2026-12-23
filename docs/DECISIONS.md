@@ -50,3 +50,13 @@ Append-only. To change a decision, add a new entry that supersedes it.
 ## D-010 · Motion explains, or it is left out · 2026-12-23 · accepted
 **Decision:** the block is carved once on arrival, with the slider following. Keys turn over when their reader changes, and a new result settles into place. Nothing else moves on its own.
 **Consequences:** none of it plays for people who ask for reduced motion. Keyboard changes on the board are instant, and touching the slider stops the opening.
+
+## D-011 · Every desk gets the same test dollars · 2026-12-23 · accepted
+**Context:** turning plain test dollars into confidential ones shows the amount to everyone. A desk that converted only what it owes would publish its position. The token also refuses a payment, even of zero, from an account that has never held any.
+**Decision:** the app offers one amount, $1,000,000, to every desk, whatever its result.
+**Consequences:** a desk that owes more than that has to top up again, and onlookers can see that it did. With real money, a desk would have to hold a confidential balance before the round.
+
+## D-012 · One button settles and pays everyone · 2026-12-23 · accepted
+**Context:** the contract pays one desk per call, and anyone may make the calls.
+**Decision:** settling also pays out, with as many payments in one transaction as Zama's compute limit allows, through the public Multicall3 contract.
+**Consequences:** nobody has to come back to collect, so collecting cannot show who was owed. The contract stays as it is.

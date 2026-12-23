@@ -1,32 +1,64 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
-import type { Address } from "viem";
-import { chain, HOUSE } from "../lib/chain.ts";
-import { houseAbi, PHASES } from "../lib/house.ts";
-import { parseAmount, plain } from "../lib/round.ts";
-import { explain, send } from "../lib/wallet.ts";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { HOUSE } from "../lib/chain.ts";
+import { isSet, readRound, type Desk, type Round } from "../lib/house.ts";
+import { Finish, unpaid } from "./Finish.tsx";
+import { Position } from "./Position.tsx";
+import { Row } from "./Row.tsx";
+import { Totals } from "./Totals.tsx";
 import { short, useWallet, WalletPanel } from "./Wallet.tsx";
+import { when } from "./when.ts";
 
-type Round = { phase: (typeof PHASES)[number]; sealBy: number; members: readonly Address[]; sealed: readonly boolean[] };
+const STEPS = [
+  ["Seal", "Open"],
+  ["Net", "Netting"],
+  ["Fund", "Funding"],
+  ["Settle", "Settled"],
+] as const;
 
-async function readRound(id: bigint): Promise<Round | null> {
-  const at = { address: HOUSE!, abi: houseAbi } as const;
-  const [round, members] = await Promise.all([
-    chain.readContract({ ...at, functionName: "round", args: [id] }),
-    chain.readContract({ ...at, functionName: "membersOf", args: [id] }),
-  ]);
-  if (members.length === 0) return null;
-  const seats = await Promise.all(members.map((m) => chain.readContract({ ...at, functionName: "seatOf", args: [id, m] })));
-  return { phase: PHASES[round.phase]!, sealBy: Number(round.sealBy), members, sealed: seats.map((s) => s.isSealed) };
+const names = (desks: readonly Desk[]) =>
+  desks.length > 3 ? `${desks.length} desks` : new Intl.ListFormat("en-GB").format(desks.map((d) => short(d.address)));
+
+/** Where the round is, and who it is waiting for. */
+function story(round: Round): string {
+  const { desks, phase, now } = round;
+  const sealed = desks.filter((d) => d.isSealed);
+  switch (phase) {
+    case "Open": {
+      if (sealed.length === desks.length) return "Every desk has sealed. The round is ready to net.";
+      const waiting = names(desks.filter((d) => !d.isSealed));
+      return now > round.sealBy ? `Sealing closed ${when(round.sealBy)}, without ${waiting}.` : `Waiting for ${waiting} to seal, until ${when(round.sealBy)}.`;
+    }
+    case "Netting":
+      return "Netting has started and is not finished.";
+    case "Funding": {
+      const waiting = sealed.filter((d) => !d.hasFunded);
+      if (waiting.length === 0) return "Every desk has funded. The round is ready to settle.";
+      return now > round.fundBy ? `Funding closed ${when(round.fundBy)}, without ${names(waiting)}.` : `Waiting for ${names(waiting)} to fund, until ${when(round.fundBy)}.`;
+    }
+    case "Settled":
+      return unpaid(round).length ? "Settled. Everyone paid in full, and the money is ready to go out." : "Settled. Every desk has been paid what it was due.";
+    default:
+      if (desks.every((d) => !isSet(d.deposited))) return "Cancelled. No money had moved.";
+      return unpaid(round).length ? "Cancelled. Every payment is ready to go back." : "Cancelled. Every payment went back to the desk that made it.";
+  }
 }
 
-const when = (seconds: number) => new Date(seconds * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+function did(desk: Desk, phase: Round["phase"]): string {
+  if (phase === "Open") return desk.isSealed ? "Sealed" : "Not sealed";
+  if (!desk.isSealed) return "Left out";
+  if (phase === "Netting") return "Sealed";
+  if (phase === "Funding") return desk.hasFunded ? "Funded" : "Not funded";
+  if (desk.released) return phase === "Settled" ? "Paid out" : "Returned";
+  return phase === "Cancelled" && !isSet(desk.deposited) ? "Did not fund" : "Waiting";
+}
 
 export function Seat({ id }: { id: string }) {
   const { account } = useWallet();
   const [round, setRound] = useState<Round | null>();
   const [lost, setLost] = useState(false);
+  const status = useRef<HTMLParagraphElement>(null);
   const refresh = useCallback(async () => {
     try {
       setRound(await readRound(BigInt(id)));
@@ -41,6 +73,12 @@ export function Seat({ id }: { id: string }) {
     const timer = setInterval(() => !document.hidden && void refresh(), 5_000);
     return () => clearInterval(timer);
   }, [refresh]);
+  // A finished step takes its button away. Put keyboard focus on what comes next instead of losing it.
+  const seen = useRef<string>(undefined);
+  useEffect(() => {
+    if (seen.current && round && seen.current !== round.phase && document.activeElement === document.body) status.current?.focus();
+    seen.current = round?.phase;
+  }, [round?.phase, round]);
 
   if (!HOUSE) {
     return (
@@ -50,162 +88,55 @@ export function Seat({ id }: { id: string }) {
     );
   }
   if (round === null) return <p className="lede">There is no round with this number.</p>;
-  const mine = round && account ? round.members.indexOf(account) : -1;
-  const late = round ? Date.now() / 1000 > round.sealBy : false;
+  if (!round) return <p role="status">{lost ? "The network is not answering. Still trying…" : "Reading the round…"}</p>;
+
+  const { desks, phase } = round;
+  const me = desks.find((d) => d.address === account);
+  const done = STEPS.findIndex(([, p]) => p === phase);
+  const netted = phase === "Funding" || phase === "Settled";
   return (
-    <div className="stack">
+    <div className="stack round">
       {lost && (
         <p className="problem" role="status">
-          BSC testnet is not answering. Still trying.
+          The network is not answering. Still trying.
         </p>
       )}
-      {!round ? (
-        <p role="status">Reading the round…</p>
-      ) : (
-        <>
-          <p className="lede" role="status">
-            {round.phase === "Open"
-              ? `${round.sealed.filter(Boolean).length} of ${round.members.length} have sealed. ${late ? "Sealing closed" : "Sealing closes"} ${when(round.sealBy)}.`
-              : `This round is past sealing. Its phase is ${round.phase.toLowerCase()}.`}
-          </p>
-          <ul className="members">
-            {round.members.map((m, i) => (
-              <li key={m} data-sealed={round.sealed[i] || undefined}>
-                <span>
-                  {short(m)}
-                  {i === mine && " (you)"}
-                </span>
-                <span>{round.sealed[i] ? "Sealed" : "Not sealed"}</span>
-              </li>
-            ))}
-          </ul>
-          <WalletPanel />
-          {account && mine < 0 && <p>This wallet is not in the round. Switch to an account that is, or just watch: this page shows everything an outsider can see.</p>}
-          {account && mine >= 0 && round.phase === "Open" && !late && (
-            <Row key={`${id}-${account}`} id={BigInt(id)} house={HOUSE} me={account} others={round.members.filter((m) => m !== account)} again={round.sealed[mine]!} done={refresh} />
-          )}
-        </>
-      )}
-    </div>
-  );
-}
-
-const STEPS = ["Fetching Zama’s public key", "Encrypting", "Waiting for your wallet and BSC testnet"] as const;
-
-/** What this member owes, and is owed by, every other member. Every number is sealed, zeros included. */
-function Row({ id, house, me, others, again, done }: { id: bigint; house: Address; me: Address; others: readonly Address[]; again: boolean; done: () => Promise<void> }) {
-  const field = useId();
-  const [text, setText] = useState<string[]>(() => others.flatMap(() => ["", ""]));
-  const [wrong, setWrong] = useState<number>();
-  const [step, setStep] = useState<number>();
-  const [failed, setFailed] = useState("");
-  const [sealed, setSealed] = useState(false);
-
-  async function seal() {
-    const amounts = text.map(parseAmount);
-    const bad = amounts.findIndex((a) => a === null);
-    setFailed("");
-    setSealed(false);
-    if (bad >= 0) {
-      setWrong(bad);
-      return document.getElementById(`${field}-${bad}`)?.focus();
-    }
-    const side = (n: 0 | 1) => others.map((_, i) => amounts[2 * i + n]!);
-    let now = 0;
-    const next = (n: number) => setStep((now = n));
-    try {
-      next(0);
-      const { warmUp, sealRow } = await import("../lib/zama.ts");
-      await warmUp();
-      next(1);
-      const row = await sealRow([...side(0), ...side(1)], { member: me, house });
-      next(2);
-      const n = others.length;
-      await send({ address: house, abi: houseAbi, functionName: "seal", args: [id, row.handles.slice(0, n), row.handles.slice(n), row.proof] });
-      setSealed(true);
-      await done();
-    } catch (error) {
-      setFailed(now === 2 ? explain(error) : "Zama’s service did not answer. Check your connection and try again.");
-      if (now < 2) console.warn(error);
-    }
-    setStep(undefined);
-  }
-
-  const busy = step !== undefined;
-  return (
-    <form
-      className="stack"
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!busy) void seal();
-      }}
-    >
-      <div>
-        <h2>Your row</h2>
-        <p>Leave a box empty where there is no debt. It is sealed as a zero, so nobody can tell it was empty.</p>
-      </div>
-      <div className="rows">
-        {others.map((them, i) => (
-          <fieldset key={them}>
-            <legend>{short(them)}</legend>
-            {(["You owe them", "They owe you"] as const).map((label, n) => {
-              const k = 2 * i + n;
-              const isWrong = wrong === k;
-              return (
-                <div className="field" key={label}>
-                  <label htmlFor={`${field}-${k}`}>{label}</label>
-                  <input
-                    id={`${field}-${k}`}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder="0"
-                    enterKeyHint="next"
-                    value={text[k]}
-                    readOnly={busy}
-                    aria-invalid={isWrong || undefined}
-                    aria-describedby={isWrong ? `${field}-wrong` : undefined}
-                    onChange={(e) => {
-                      setText((t) => t.with(k, e.target.value));
-                      if (isWrong) setWrong(undefined);
-                    }}
-                    onBlur={() => {
-                      const amount = parseAmount(text[k]!);
-                      if (amount === null) setWrong(k);
-                      else if (amount > 0n) setText((t) => t.with(k, plain(amount)));
-                    }}
-                  />
-                </div>
-              );
-            })}
-            {wrong !== undefined && Math.floor(wrong / 2) === i && (
-              <p className="problem" id={`${field}-wrong`} role="alert">
-                “{text[wrong]}” is not an amount. Write it like 1200 or 1200.50.
-              </p>
-            )}
-          </fieldset>
+      <ol className="rail" aria-label="Steps of a round">
+        {STEPS.map(([name], i) => (
+          <li key={name} data-state={phase === "Settled" || i < done ? "done" : i === done ? "now" : undefined} aria-current={i === done ? "step" : undefined}>
+            {name}
+            {(phase === "Settled" || i < done) && <span className="sr"> (done)</span>}
+          </li>
         ))}
-      </div>
-      <button type="submit" className="go" aria-disabled={busy || undefined}>
-        {busy ? "Sealing…" : again ? "Seal again" : "Seal my row"}
-      </button>
-      {again && !busy && !sealed && <p className="fine">You have sealed a row. The contract lets nobody read it back, not even you. Sealing again replaces it.</p>}
-      <div role="status">
-        {busy && (
-          <ol className="doing">
-            {STEPS.map((label, i) => (
-              <li key={label} data-state={i < step ? "done" : i === step ? "now" : undefined}>
-                {label}
-                {i === step && "…"}
-              </li>
-            ))}
-          </ol>
-        )}
-        {sealed && !busy && <p><strong>Your row is sealed.</strong> The other side of each debt has to seal the same amount for it to count.</p>}
-      </div>
-      <p className="problem" role="alert">
-        {failed}
+      </ol>
+      <p className="lede" role="status" ref={status} tabIndex={-1}>
+        {story(round)}
       </p>
-    </form>
+      {phase === "Settled" && isSet(round.gross) && <Totals gross={round.gross} moved={round.moved} />}
+      <div className="stack doing-now">
+        <WalletPanel />
+        {account && !me && <p>This wallet has no desk in the round. This page shows everything an outsider can see.</p>}
+        {/* What moves the round on comes first; it is only there when a step is ready. */}
+        {account && <Finish round={round} refresh={refresh} />}
+        {me && phase === "Open" && round.now <= round.sealBy && (
+          <Row key={account} id={round.id} house={HOUSE} me={me.address} others={desks.filter((d) => d !== me).map((d) => d.address)} again={me.isSealed} done={refresh} />
+        )}
+        {me?.isSealed && netted && <Position key={account} round={round} me={me} refresh={refresh} />}
+      </div>
+      <section>
+        <h2 id="desks">Desks</h2>
+        <ul className="members" aria-labelledby="desks">
+          {desks.map((d) => (
+            <li key={d.address} data-done={/^(Sealed|Funded|Paid out|Returned)$/.test(did(d, phase)) || undefined}>
+              <span>
+                {short(d.address)}
+                {d === me && " (you)"}
+              </span>
+              <span>{did(d, phase)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

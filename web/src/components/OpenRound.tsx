@@ -119,7 +119,7 @@ export function OpenRound() {
             <input type="checkbox" checked={totals} onChange={(e) => setTotals(e.target.checked)} />
             <span>
               <strong>Publish two totals when it settles:</strong> all the debt cancelled or paid, and what actually moved. Only happens if{" "}
-              {MIN_FOR_TOTALS} or more members seal.
+              {MIN_FOR_TOTALS} or more desks seal.
             </span>
           </label>
           <button type="submit" className="go" aria-disabled={busy || undefined}>
