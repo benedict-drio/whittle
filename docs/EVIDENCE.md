@@ -12,3 +12,6 @@ Proofs are append-only. Claims are re-checked against live state before anything
 |---|---|---|---|
 | E-001 | 2026-12-23 | 34 contract tests pass. Removing the debt cap, the two-sided match, the all-funded check or the paid-once flag each makes at least one fail | `./scripts/ci.sh` |
 | E-002 | 2026-12-23 | A three-member round settles in the deployed cUSDCMock, on a fork of BSC testnet | `BSC_FORK=true forge test --match-contract LiveToken` |
+| E-003 | 2026-12-23 | Rows of 4, 10 and 30 numbers, encrypted by Zama's live service, are accepted by the verifier on BSC testnet. It refuses the same numbers from another account or for another contract. Read-only calls | `pnpm encryption` in e2e |
+| E-004 | 2026-12-23 | Zama's live service decrypts public values on BSC testnet with a proof the chain accepts. The chain refuses a changed answer. Yes/no answers are encoded the way NettingHouse encodes them. Tested on other contracts' values, not on a round of ours | `pnpm decryption` in e2e |
+| E-005 | 2026-12-23 | A five-firm round with live Zama encryption runs through open, seal, clear, fund, cancel and refund on a local copy of BSC testnet. It does not show settlement or any decrypted result | `./scripts/rehearse.sh` |

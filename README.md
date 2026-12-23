@@ -25,12 +25,25 @@ You need [Foundry](https://getfoundry.sh) and [pnpm](https://pnpm.io).
 ./scripts/ci.sh
 ```
 
-That installs the pinned packages and runs the formatter, the linter, the build and every test. To also run a round in the test dollar deployed on BSC testnet, on a fork of that chain:
+That installs the pinned packages and runs the formatter, the linter, the build, every test and the script checks. To also run a round in the test dollar deployed on BSC testnet, on a fork of that chain:
 
 ```sh
 cd contracts
 BSC_FORK=true forge test --match-contract LiveToken
 ```
+
+## Try it against Zama's live testnet service
+These need Node 24 or later, but no wallet and no test BNB. Run `pnpm install` in `e2e` first.
+
+```sh
+cd e2e
+pnpm encryption   # encrypt rows, and have the chain's verifier judge them
+pnpm decryption   # decrypt values that are already public, and have the chain judge the proofs
+cd ..
+./scripts/rehearse.sh   # a whole five-firm round on a local copy of BSC testnet
+```
+
+Zama cannot decrypt on a local copy, so the rehearsal ends in refunds instead of a settlement. `pnpm round` runs the same round on BSC testnet itself and compares every balance with plain netting. It has not been run yet, because the contract is not deployed.
 
 What was checked and how is in [docs/EVIDENCE.md](docs/EVIDENCE.md). Why it is built this way is in [docs/DECISIONS.md](docs/DECISIONS.md).
 

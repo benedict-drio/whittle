@@ -8,11 +8,24 @@ Zama testnet relayer: https://relayer.testnet.zama.org.
 ## Packages (contracts/package.json, exact pins)
 @fhevm/solidity 0.14.9 · @fhevm/forge 0.14.2 · @openzeppelin/confidential-contracts 0.5.3 · @openzeppelin/contracts 5.6.1 · forge-std 1.11.0 · forge 1.8.3 · solc 0.8.27
 
+e2e/package.json, exact pins: @zama-fhe/sdk 3.10.0 · viem 2.58.15 · typescript 7.1.2. Zama's testnet relayer needs no API key.
+
+## Zama's live service, timed from Node on one connection
+| Step | Time |
+|---|---|
+| First encryption in a process | 12 to 13 s, of which about 8 s is setup: 18 requests in sequence and a 4.6 MB download |
+| Every row after that, from 4 to 30 numbers | 3.5 to 5 s |
+| Public decryption with proof | 2.7 to 4.2 s |
+
+Input proofs are 326 bytes for 4 numbers, 518 for 10 and 1,158 for 30.
+
 ## Contracts we call
 | Name | Address | Checked |
 |---|---|---|
 | cUSDCMock (ERC-7984, 6 decimals) | 0xbD875FBC6048461f703691793049Da082CeF9e78 | address published by Zama for BSC testnet; name, decimals, rate 1 and ERC-7984 support read onchain |
 | USDCMock (open mint) | 0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC | the token cUSDCMock wraps; mint used in the fork test |
+| Zama ACL | 0x9Adac873Ae2f737AF011f0778305Cff0B220ac36 | SDK's BSC testnet preset; permissions read by the round script |
+| Zama KMS verifier | 0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB | SDK's BSC testnet preset; accepted live proofs |
 | Zama FHEVM executor | 0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08 | Zama docs, chains and RPC page |
 
 ## Compute caps (read onchain)
@@ -26,3 +39,8 @@ Zama testnet relayer: https://relayer.testnet.zama.org.
 - @fhevm/forge's built-in BSC testnet RPC now needs an API key; foundry.toml overrides it.
 - In a fork test, encrypted values from before the fork need `forkUnknown`, the token's total supply included.
 - The first deposit a contract ever receives emits one event fewer. That depends on order, not on who sends it.
+- The Zama SDK's encryption threads keep a Node process alive after `terminate()`. Scripts must exit explicitly.
+- One first encryption took 110 s instead of about 13, cause unknown. An app should do Zama's setup at page load and show progress.
+- A rehearsal takes about three minutes. About one is the clear step, probably because the local copy reads contract state from the public RPC as it goes. Not a measure of live speed.
+- bsc-testnet-rpc.publicnode.com limits log queries to 10,000 blocks. bsc-testnet.drpc.org failed 12 of 60 requests.
+- anvil charges 1 gwei by default. BSC testnet's price was 0.1 gwei.

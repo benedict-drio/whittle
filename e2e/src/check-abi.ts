@@ -1,0 +1,29 @@
+// The scripts carry a short copy of the contract's interface. This fails when the two drift
+// apart. Run `forge build` in contracts/ first.
+import { readFileSync } from "node:fs";
+import type { Abi, AbiParameter } from "viem";
+import { houseAbi } from "./abi.ts";
+
+type Param = AbiParameter & { components?: readonly Param[]; indexed?: boolean };
+const shape = (p: Param): string => {
+  const inner = p.components ? `(${p.components.map((c) => `${shape(c)} ${c.name}`).join(",")})` : "";
+  return `${p.type}${inner}${p.indexed ? " indexed" : ""}`;
+};
+const describe = (item: Abi[number]) => {
+  const list = (key: "inputs" | "outputs") => ((item as Record<string, unknown>)[key] as Param[] | undefined ?? []).map(shape).join(",");
+  return [
+    item.type,
+    "name" in item ? item.name : "",
+    `(${list("inputs")})`,
+    item.type === "function" ? `${item.stateMutability} (${list("outputs")})` : "",
+  ].join(" ");
+};
+
+const built = JSON.parse(readFileSync(new URL("../../contracts/out/NettingHouse.sol/NettingHouse.json", import.meta.url), "utf8"));
+const real = new Set((built.abi as Abi).map(describe));
+const wrong = (houseAbi as Abi).map(describe).filter((item) => !real.has(item));
+if (wrong.length > 0) {
+  console.error(`Not in the built contract:\n${wrong.join("\n")}`);
+  process.exit(1);
+}
+console.log(`${houseAbi.length} interface items match the contract.`);
