@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { explain } from "../lib/wallet.ts";
 
 type Props = {
@@ -8,10 +8,12 @@ type Props = {
   /** Does the work, saying what is happening as it goes. */
   work: (say: (now: string) => void) => Promise<void>;
   quiet?: boolean;
+  /** Starts by itself. For work that asks the visitor for nothing. */
+  auto?: boolean;
 };
 
 /** A button for something that takes a while: says what it is waiting for, and what went wrong. */
-export function Action({ children, work, quiet = false }: Props) {
+export function Action({ children, work, quiet = false, auto = false }: Props) {
   const [now, setNow] = useState<string>();
   const [failed, setFailed] = useState("");
   const running = useRef(false);
@@ -29,6 +31,10 @@ export function Action({ children, work, quiet = false }: Props) {
       setNow(undefined);
     }
   }
+  const begin = useRef(run);
+  useEffect(() => {
+    if (auto) void begin.current();
+  }, [auto]);
   return (
     <div className="action">
       <button type="button" className={quiet ? "quiet" : "go"} aria-disabled={now !== undefined || undefined} onClick={() => void run()}>

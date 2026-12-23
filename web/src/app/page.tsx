@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Billet } from "../components/Billet.tsx";
+import { PRACTICE } from "../lib/chain.ts";
 import { agreedDebts, dollars, EXAMPLE, net } from "../lib/round.ts";
 
 const { owed, moved, desks } = net(EXAMPLE);
@@ -26,8 +27,8 @@ export default function Home() {
             Move {dollars(moved)}.
           </h1>
           <p className="lede">Trading desks cancel what they owe each other, under encryption, and pay only the difference.</p>
-          <Link className="go" href="/play">
-            Try the example
+          <Link className="go" href={PRACTICE ? "/try" : "/play"}>
+            {PRACTICE ? "Play a round" : "Try the example"}
           </Link>
           <p className="note">
             One round: {words[desks.length]} desks, {words[agreed.length]} debts. No wallet needed.

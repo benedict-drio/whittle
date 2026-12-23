@@ -32,6 +32,9 @@ function lettering(text: string, ink: string, size: number, font: string) {
   c.letterSpacing = "-8px";
   c.textAlign = "center";
   c.textBaseline = "middle";
+  // Long amounts shrink to fit the face they are printed on.
+  const room = 860 / c.measureText(text).width;
+  if (room < 1) c.font = `800 ${Math.floor(size * room)}px ${font}`;
   c.fillText(text, 512, 262);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -194,7 +197,7 @@ export function mountBillet(canvas: HTMLCanvasElement, { debts, moved, font, fin
   const total = debts.reduce((a, b) => a + b, 0);
   let run = 0;
   const stops = debts.map((d) => (run += d / total));
-  const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+  const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
   const owedText = lettering(money(total), "#fff6ee", 270, font);
   const movedText = lettering(money(moved), "#10231d", 330, font);
 

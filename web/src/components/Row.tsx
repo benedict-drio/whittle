@@ -5,14 +5,28 @@ import type { Address } from "viem";
 import { houseAbi } from "../lib/house.ts";
 import { parseAmount, plain } from "../lib/round.ts";
 import { explain, send } from "../lib/wallet.ts";
-import { short } from "./Wallet.tsx";
+import { useNames, useWallet } from "./Wallet.tsx";
 
 const STEPS = ["Fetching Zama’s public key", "Encrypting", "Waiting for your wallet and the network"] as const;
+const PRACTICE_STEPS = [STEPS[0], STEPS[1], "Waiting for the network"] as const;
+
+type Props = {
+  id: bigint;
+  house: Address;
+  me: Address;
+  others: readonly Address[];
+  again: boolean;
+  /** Practice only: the amounts already in the boxes. */
+  start?: { owes: readonly bigint[]; owed: readonly bigint[] };
+  done: () => Promise<void>;
+};
 
 /** What this desk owes, and is owed by, every other desk. Every number is sealed, zeros included. */
-export function Row({ id, house, me, others, again, done }: { id: bigint; house: Address; me: Address; others: readonly Address[]; again: boolean; done: () => Promise<void> }) {
+export function Row({ id, house, me, others, again, start, done }: Props) {
   const field = useId();
-  const [text, setText] = useState<string[]>(() => others.flatMap(() => ["", ""]));
+  const name = useNames();
+  const steps = useWallet().seats ? PRACTICE_STEPS : STEPS;
+  const [text, setText] = useState<string[]>(() => others.flatMap((_, i) => [start?.owes[i], start?.owed[i]].map((amount) => (amount ? plain(amount) : ""))));
   const [wrong, setWrong] = useState<number>();
   const [step, setStep] = useState<number>();
   const [failed, setFailed] = useState("");
@@ -71,9 +85,9 @@ export function Row({ id, house, me, others, again, done }: { id: bigint; house:
         {others.map((them, i) => (
           <div className="line" key={them}>
             <span className="whole" aria-hidden="true">
-              {short(them)}
+              {name(them)}
             </span>
-            {[`You owe ${short(them)}`, `${short(them)} owes you`].map((label, n) => {
+            {[`You owe ${name(them)}`, `${name(them)} owes you`].map((label, n) => {
               const k = 2 * i + n;
               const isWrong = wrong === k;
               return (
@@ -119,7 +133,7 @@ export function Row({ id, house, me, others, again, done }: { id: bigint; house:
       <div role="status">
         {busy && (
           <ol className="doing">
-            {STEPS.map((label, i) => (
+            {steps.map((label, i) => (
               <li key={label} data-state={i < step ? "done" : i === step ? "now" : undefined}>
                 {label}
                 {i === step && "…"}

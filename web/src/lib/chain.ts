@@ -8,6 +8,8 @@ export const EXPLORER = "https://testnet.bscscan.com";
 
 /** Our contract. Undefined until it is deployed. */
 export const HOUSE: Address | undefined = process.env.NEXT_PUBLIC_HOUSE_ADDRESS ? getAddress(process.env.NEXT_PUBLIC_HOUSE_ADDRESS) : undefined;
+/** Starts practice rounds for visitors with no wallet. Undefined until it is deployed. */
+export const PRACTICE: Address | undefined = process.env.NEXT_PUBLIC_PRACTICE_ADDRESS ? getAddress(process.env.NEXT_PUBLIC_PRACTICE_ADDRESS) : undefined;
 /** Zama's test dollar, plain and confidential. */
 export const USDC: Address = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC";
 export const CUSDC: Address = "0xbD875FBC6048461f703691793049Da082CeF9e78";

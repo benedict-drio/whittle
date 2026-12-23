@@ -23,7 +23,9 @@ Who the members are, when they act, and whether the round settled. Rounds with f
 ## The app
 `web/` has the landing page and an example round you can play with: sit at any of five desks, change the amounts it can see, and watch what it would pay or receive. The sums are plain arithmetic, done in your browser. **Encrypt this row** encrypts one desk's numbers there with the Zama Protocol and asks the verifier on BSC testnet to judge them. No wallet needed.
 
-`/round` opens a real round from a browser wallet. `/round/<number>` takes it to the end: seal your row, net the round, read what you pay or receive, fund, and settle or cancel. Whole rounds were tested with Rabby on a local chain that runs a readable copy of Zama's contracts, because Zama's service cannot see a local chain. On the public site both pages wait for the contract to be deployed.
+`/try` is a whole round for a visitor with no wallet. One click opens a real round for five desks whose keys stay in the browser. You play desk D, the page plays the others, and you can sit at any desk to see what it can read. `PracticeTable.sol` lends the desks their gas and test dollars, with a daily limit.
+
+`/round` opens a real round from a browser wallet. `/round/<number>` takes it to the end: seal your row, net the round, read what you pay or receive, fund, and settle or cancel. Whole rounds were tested with Rabby on a local chain that runs a readable copy of Zama's contracts, because Zama's service cannot see a local chain. On the public site these pages wait for the contracts to be deployed.
 
 ```sh
 cd web

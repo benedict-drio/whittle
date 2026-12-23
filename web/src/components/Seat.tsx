@@ -1,14 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HOUSE } from "../lib/chain.ts";
+import { EXPLORER, HOUSE } from "../lib/chain.ts";
+import { dollars, EXAMPLE_ROWS } from "../lib/round.ts";
 import { isSet, readRound, type Desk, type Round } from "../lib/house.ts";
 import { Finish, unpaid } from "./Finish.tsx";
-import { Position } from "./Position.tsx";
+import { Position, type Result } from "./Position.tsx";
+import { Seats, useOthers } from "./Practice.tsx";
 import { Row } from "./Row.tsx";
 import { Totals } from "./Totals.tsx";
-import { short, useWallet, WalletPanel } from "./Wallet.tsx";
-import { when } from "./when.ts";
+import { useNames, useWallet, WalletPanel } from "./Wallet.tsx";
+import { timeLeft, when } from "./when.ts";
+
+type Name = (address: Desk["address"]) => string;
 
 const STEPS = [
   ["Seal", "Open"],
@@ -17,25 +22,26 @@ const STEPS = [
   ["Settle", "Settled"],
 ] as const;
 
-const names = (desks: readonly Desk[]) =>
-  desks.length > 3 ? `${desks.length} desks` : new Intl.ListFormat("en-GB").format(desks.map((d) => short(d.address)));
+const list = (desks: readonly Desk[], name: Name) =>
+  desks.length > 3 ? `${desks.length} desks` : new Intl.ListFormat("en-GB").format(desks.map((d) => name(d.address)));
 
 /** Where the round is, and who it is waiting for. */
-function story(round: Round): string {
+function story(round: Round, name: Name): string {
+  const names = (desks: readonly Desk[]) => list(desks, name);
   const { desks, phase, now } = round;
   const sealed = desks.filter((d) => d.isSealed);
   switch (phase) {
     case "Open": {
       if (sealed.length === desks.length) return "Every desk has sealed. The round is ready to net.";
       const waiting = names(desks.filter((d) => !d.isSealed));
-      return now > round.sealBy ? `Sealing closed ${when(round.sealBy)}, without ${waiting}.` : `Waiting for ${waiting} to seal, until ${when(round.sealBy)}.`;
+      return now > round.sealBy ? `Sealing closed ${when(round.sealBy)}, without ${waiting}.` : `Waiting for ${waiting} to seal. ${timeLeft(now, round.sealBy)}.`;
     }
     case "Netting":
       return "Netting has started and is not finished.";
     case "Funding": {
       const waiting = sealed.filter((d) => !d.hasFunded);
       if (waiting.length === 0) return "Every desk has funded. The round is ready to settle.";
-      return now > round.fundBy ? `Funding closed ${when(round.fundBy)}, without ${names(waiting)}.` : `Waiting for ${names(waiting)} to fund, until ${when(round.fundBy)}.`;
+      return now > round.fundBy ? `Funding closed ${when(round.fundBy)}, without ${names(waiting)}.` : `Waiting for ${names(waiting)} to fund. ${timeLeft(now, round.fundBy)}.`;
     }
     case "Settled":
       return unpaid(round).length ? "Settled. Everyone paid in full, and the money is ready to go out." : "Settled. Every desk has been paid what it was due.";
@@ -54,10 +60,25 @@ function did(desk: Desk, phase: Round["phase"]): string {
   return phase === "Cancelled" && !isSet(desk.deposited) ? "Did not fund" : "Waiting";
 }
 
+/** A desk's result in the list: the amount for the desk that may read it, and a blank for everyone else. */
+function Reading({ own, result, over }: { own: boolean; result?: Result; over: boolean }) {
+  if (!own) return <span className="reading">Hidden</span>;
+  if (!result) return <span className="reading" data-own="unread">Not read yet</span>;
+  const { pays, receives } = result;
+  return (
+    <span className="reading" data-own={pays > 0n ? "pays" : "receives"}>
+      {pays > 0n ? (over ? "Paid " : "Pays ") : receives > 0n ? (over ? "Received " : "Receives ") : "Even, "}
+      {dollars(pays + receives)}
+    </span>
+  );
+}
+
 export function Seat({ id }: { id: string }) {
-  const { account } = useWallet();
+  const { account, seats } = useWallet();
+  const name = useNames();
   const [round, setRound] = useState<Round | null>();
   const [lost, setLost] = useState(false);
+  const [result, setResult] = useState<Result>();
   const status = useRef<HTMLParagraphElement>(null);
   const refresh = useCallback(async () => {
     try {
@@ -73,6 +94,7 @@ export function Seat({ id }: { id: string }) {
     const timer = setInterval(() => !document.hidden && void refresh(), 5_000);
     return () => clearInterval(timer);
   }, [refresh]);
+  const { doing, stuck } = useOthers(round, refresh);
   // A finished step takes its button away. Put keyboard focus on what comes next instead of losing it.
   const seen = useRef<string>(undefined);
   useEffect(() => {
@@ -93,14 +115,10 @@ export function Seat({ id }: { id: string }) {
   const { desks, phase } = round;
   const me = desks.find((d) => d.address === account);
   const done = STEPS.findIndex(([, p]) => p === phase);
+  const busy = me && doing.get(me.address);
   const netted = phase === "Funding" || phase === "Settled";
   return (
     <div className="stack round">
-      {lost && (
-        <p className="problem" role="status">
-          The network is not answering. Still trying.
-        </p>
-      )}
       <ol className="rail" aria-label="Steps of a round">
         {STEPS.map(([name], i) => (
           <li key={name} data-state={phase === "Settled" || i < done ? "done" : i === done ? "now" : undefined} aria-current={i === done ? "step" : undefined}>
@@ -110,32 +128,54 @@ export function Seat({ id }: { id: string }) {
         ))}
       </ol>
       <p className="lede" role="status" ref={status} tabIndex={-1}>
-        {story(round)}
+        {story(round, name)}
       </p>
       {phase === "Settled" && isSet(round.gross) && <Totals gross={round.gross} moved={round.moved} />}
       <div className="stack doing-now">
-        <WalletPanel />
-        {account && !me && <p>This wallet has no desk in the round. This page shows everything an outsider can see.</p>}
+        {lost && (
+          <p className="problem" role="status">
+            The network is not answering. Still trying.
+          </p>
+        )}
+        {seats ? <Seats round={round} stuck={stuck} /> : <WalletPanel />}
+        {account && !me && !seats && <p>This wallet has no desk in the round. This page shows everything an outsider can see.</p>}
         {/* What moves the round on comes first; it is only there when a step is ready. */}
         {account && <Finish round={round} refresh={refresh} />}
-        {me && phase === "Open" && round.now <= round.sealBy && (
-          <Row key={account} id={round.id} house={HOUSE} me={me.address} others={desks.filter((d) => d !== me).map((d) => d.address)} again={me.isSealed} done={refresh} />
+        {busy && <p role="status">This page is {busy === "Sealing" ? "sealing" : "funding"} for {name(me!.address)}…</p>}
+        {me && !busy && phase === "Open" && round.now <= round.sealBy && (
+          <Row key={account} start={seats && EXAMPLE_ROWS[desks.indexOf(me)]} id={round.id} house={HOUSE} me={me.address} others={desks.filter((d) => d !== me).map((d) => d.address)} again={me.isSealed} done={refresh} />
         )}
-        {me?.isSealed && netted && <Position key={account} round={round} me={me} refresh={refresh} />}
+        {me?.isSealed && netted && !busy && <Position key={account} round={round} me={me} refresh={refresh} told={setResult} />}
+        {(phase === "Settled" || phase === "Cancelled") && unpaid(round).length === 0 && (
+          <p>
+            <Link href={seats ? "/try" : "/round"}>{seats ? "Play another round" : "Open another round"}</Link>
+            {seats && (
+              <>
+                , or <Link href="/round">open one with your own wallet</Link>
+              </>
+            )}
+            .
+          </p>
+        )}
       </div>
       <section>
         <h2 id="desks">Desks</h2>
+        {netted && <p className="fine">Each result is on the chain, encrypted. {me?.isSealed ? "You can read only your own." : "Each desk can read only its own."}</p>}
         <ul className="members" aria-labelledby="desks">
           {desks.map((d) => (
             <li key={d.address} data-done={/^(Sealed|Funded|Paid out|Returned)$/.test(did(d, phase)) || undefined}>
               <span>
-                {short(d.address)}
+                {name(d.address)}
                 {d === me && " (you)"}
               </span>
-              <span>{did(d, phase)}</span>
+              {netted && d.isSealed && <Reading over={d.released} own={d === me} result={result?.who === d.address ? result : undefined} />}
+              <span>{doing.has(d.address) ? `${doing.get(d.address)}…` : did(d, phase)}</span>
             </li>
           ))}
         </ul>
+        <p className="fine">
+          <a href={`${EXPLORER}/address/${HOUSE}`}>See every transaction on BscScan</a>
+        </p>
       </section>
     </div>
   );

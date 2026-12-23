@@ -31,4 +31,15 @@ if (wrong.length > 0) {
   console.error(`Not in the built contract:\n${wrong.join("\n")}`);
   process.exit(1);
 }
+// The server's route and the start page call the practice table.
+const table = JSON.parse(readFileSync(new URL("../../contracts/out/PracticeTable.sol/PracticeTable.json", import.meta.url), "utf8"));
+const known = new Set((table.abi as Abi).map(describe));
+const route = readFileSync(new URL("../../web/src/app/api/practice/route.ts", import.meta.url), "utf8");
+const start = readFileSync(new URL("../../web/src/components/Practice.tsx", import.meta.url), "utf8");
+const used = parseAbi([...route.matchAll(/^  "(.+)",$/gm), ...start.matchAll(/parseAbi\(\["(.+?)"\]\)/g)].map(([, line]) => line!) as never) as Abi;
+const astray = used.map(describe).filter((item) => !known.has(item));
+if (used.length !== 4 || astray.length > 0) {
+  console.error(`Practice table: expected 4 items that match, found ${used.length}. Not in the built contract:\n${astray.join("\n")}`);
+  process.exit(1);
+}
 console.log(`${houseAbi.length} interface items in the scripts and ${appAbi.length} in the app match the contract.`);

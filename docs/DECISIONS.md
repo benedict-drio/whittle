@@ -60,3 +60,13 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** the contract pays one desk per call, and anyone may make the calls.
 **Decision:** settling also pays out, with as many payments in one transaction as Zama's compute limit allows, through the public Multicall3 contract.
 **Consequences:** nobody has to come back to collect, so collecting cannot show who was owed. The contract stays as it is.
+
+## D-013 · Visitors play real rounds with money we lend them · 2026-12-24 · accepted
+**Context:** most visitors have no wallet and no test BNB, so they could only see the example, which is plain arithmetic.
+**Decision:** one click opens a real round for five new desks, whose keys are made and kept in the visitor's browser. A small contract, PracticeTable, gives them gas and test dollars and opens the round in one transaction. The page plays four of the desks, and the visitor can sit at any of them.
+**Alternatives:** a server that signs for the desks, which would mean a server that can read every debt. A recorded round, which nobody could change or check.
+**Consequences:** we pay the gas, so the contract limits how many rounds start each day. The server's key can start rounds and nothing else. Gas that is not used goes back to the contract. NettingHouse does not know which rounds are practice.
+
+## D-014 · A settled round is shown as the block, with equal layers · 2026-12-24 · accepted
+**Context:** on the landing page the block has one layer for each debt. In a real round the size of each debt is hidden.
+**Decision:** a round that published its totals gets the same block, cut to scale, with equal layers and a sentence saying why.

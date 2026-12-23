@@ -30,6 +30,12 @@ export const EXAMPLE: Said = {
   creditor: matrix([...AGREED, [3, 4, 200]]),
 };
 
+/** The example as each desk's row, in the order a row takes it: what it owes the others, then what they owe it. */
+export const EXAMPLE_ROWS = DESKS.map((_, desk) => {
+  const others = DESKS.map((_, i) => i).filter((i) => i !== desk);
+  return { owes: others.map((them) => EXAMPLE.debtor[desk]![them]!), owed: others.map((them) => EXAMPLE.creditor[them]![desk]!) };
+});
+
 export type Position = { owes: bigint; owed: bigint; pays: bigint; receives: bigint };
 
 const position = (owes: bigint, owed: bigint): Position => ({

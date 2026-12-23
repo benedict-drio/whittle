@@ -60,3 +60,7 @@ Gas on Zama's deployed contracts, measured on a fork of BSC testnet: one row 1.4
 - USDCMock mints at most 1,000,000 at a time.
 - The local cleartext copy spends more than twice the gas of the deployed contracts on a 16-desk row (9.4M against 4.0M). Netting there takes 18 transactions instead of 9.
 - A permission to read is dated by the computer's clock. If the chain's latest block is older, a read can be refused for a few seconds. Likely cause, not proven; the app keeps retrying for two minutes.
+- `cast gas-price` shows 0 on BSC testnet, because it reads the base fee. `eth_gasPrice`, which the app uses, says 0.1 gwei.
+- anvil adds 1 gwei to its suggested price, so gas money on a local copy has to be about ten times what testnet needs.
+- On a local copy, a five-desk netting takes 40 s to estimate, because its state is fetched again each time. The same work took about 0.3 s on two public testnet nodes (2.3 s the first time), measured with a read-only call that carried the contract's code.
+- Gas on Zama's deployed contracts for a five-desk round: start a practice round 2.1M, seal one row 1.1M, net everything 7.4M in one transaction.

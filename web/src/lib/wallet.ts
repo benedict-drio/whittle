@@ -1,11 +1,13 @@
-// One browser wallet, found the standard way (EIP-6963).
+// One browser wallet, found the standard way (EIP-6963). Or a practice wallet, which holds all five desks (practice.ts).
 import {
   BaseError,
   ContractFunctionRevertedError,
   createWalletClient,
   custom,
   getAddress,
+  HttpRequestError,
   InsufficientFundsError,
+  TimeoutError,
   type Abi,
   type Address,
   type EIP1193Provider,
@@ -13,11 +15,21 @@ import {
 } from "viem";
 import { chain, EXPLORER, network, RPC_URL } from "./chain.ts";
 
-export type Found = { id: string; name: string; icon?: string; provider: EIP1193Provider };
-export type Wallet = { found: readonly Found[]; name?: string; account?: Address; rightChain: boolean };
+export type Found = {
+  id: string;
+  name: string;
+  icon?: string;
+  provider: EIP1193Provider;
+  /** Practice only: the desks this browser plays, in order. */
+  seats?: readonly Address[];
+  /** Practice only: brings gas money over from another desk. */
+  refuel?: (to: Address, wei: bigint) => Promise<void>;
+};
+export type Wallet = { found: readonly Found[]; name?: string; account?: Address; rightChain: boolean; seats?: readonly Address[] };
 
 const RABBY = "io.rabby";
 const REMEMBER = "whittle.wallet";
+export const PRACTICE_WALLET = "whittle.practice";
 const CHAIN_HEX = `0x${network.id.toString(16)}` as const;
 
 let state: Wallet = { found: [], rightChain: false };
@@ -55,6 +67,7 @@ function discover() {
     if (!active && recall() === wallet.id) void resume(wallet);
   });
   dispatchEvent(new Event("eip6963:requestProvider"));
+  if (recall() === PRACTICE_WALLET) void import("./practice.ts").then(async ({ resumePractice }) => void (active || (await resumePractice())));
 }
 
 const recall = () => {
@@ -79,7 +92,7 @@ async function resume(wallet: Found) {
   if (first && !active) await use(wallet, first);
 }
 
-async function use(wallet: Found, account: Address) {
+export async function use(wallet: Found, account: Address) {
   unwatch();
   active = wallet;
   // Wallets differ in letter case, and contract reads come back in mixed case. Keep one form.
@@ -93,7 +106,7 @@ async function use(wallet: Found, account: Address) {
   };
   remember(wallet.id);
   const id = await wallet.provider.request({ method: "eth_chainId" });
-  set({ name: wallet.name, account: getAddress(account), rightChain: Number(id) === network.id });
+  set({ name: wallet.name, account: getAddress(account), rightChain: Number(id) === network.id, seats: wallet.seats });
 }
 
 export function forget() {
@@ -101,7 +114,7 @@ export function forget() {
   unwatch = () => {};
   active = undefined;
   remember(undefined);
-  set({ name: undefined, account: undefined, rightChain: false });
+  set({ name: undefined, account: undefined, rightChain: false, seats: undefined });
 }
 
 export async function connect(wallet: Found) {
@@ -132,6 +145,9 @@ export async function switchChain() {
   set({ rightChain: Number(id) === network.id });
 }
 
+/** Says what is about to happen. With a real wallet it has to be confirmed there; a practice desk signs by itself. */
+export const asking = (what: string) => (state.seats ? what : `Confirm in your wallet: ${what[0]!.toLowerCase()}${what.slice(1)}`);
+
 /** Something went wrong that the page can already say in words. */
 export class Told extends Error {}
 
@@ -148,7 +164,11 @@ const GAS_LIMIT = 12_000_000n;
 /** The largest `n` whose call fits in one transaction. Zama limits how much encrypted work one may do. */
 export async function largest(most: number, make: (n: number) => Call): Promise<number> {
   for (let n = most; n > 1; n = Math.ceil(n / 2)) {
-    const gas = await chain.estimateContractGas({ ...make(n), account: state.account }).catch(() => undefined);
+    const gas = await chain.estimateContractGas({ ...make(n), account: state.account }).catch((error: unknown) => {
+      // Only a refusal means it was too much. No answer says nothing about size, and shrinking would cost more confirmations.
+      if (error instanceof BaseError && error.walk((e) => e instanceof HttpRequestError || e instanceof TimeoutError)) throw error;
+      return undefined;
+    });
     if (gas !== undefined && gas <= GAS_LIMIT) return n;
   }
   return 1;
@@ -169,7 +189,8 @@ export function send(call: Call): Promise<TransactionReceipt> {
     const gasPrice = (price * 12n) / 10n;
     // What a step costs depends on what other desks did in the same block, so an exact estimate can fall short.
     const limit = (gas * 13n) / 10n;
-    if (balance < limit * gasPrice) throw new Told("This wallet needs a little test BNB for the network fee.");
+    if (balance < limit * gasPrice && active?.refuel) await active.refuel(account, limit * gasPrice * 2n - balance);
+    else if (balance < limit * gasPrice) throw new Told("This wallet needs a little test BNB for the network fee.");
     const hash = await wallet.writeContract({ ...request, type: "legacy", gasPrice, gas: limit } as Parameters<typeof wallet.writeContract>[0]);
     const receipt = await chain.waitForTransactionReceipt({ hash, timeout: 120_000 });
     if (receipt.status !== "success") throw new Error("The transaction failed onchain");

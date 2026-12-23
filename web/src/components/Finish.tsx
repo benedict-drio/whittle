@@ -3,8 +3,9 @@
 import { encodeFunctionData, parseAbi } from "viem";
 import { HOUSE, MULTICALL } from "../lib/chain.ts";
 import { call, houseAbi, isSet, MIN_MEMBERS, readRound, SETTLE_GRACE, type Desk, type Round } from "../lib/house.ts";
-import { largest, send, Told } from "../lib/wallet.ts";
+import { asking, largest, send, Told } from "../lib/wallet.ts";
 import { Action } from "./Action.tsx";
+import { useWallet } from "./Wallet.tsx";
 import { when } from "./when.ts";
 
 const multicall = parseAbi([
@@ -24,7 +25,7 @@ async function payOut(id: bigint, say: Say) {
     const round = (await readRound(id))!;
     const waiting = unpaid(round);
     if (waiting.length === 0) return;
-    say(round.phase === "Settled" ? "Confirm in your wallet: paying everyone" : "Confirm in your wallet: returning every payment");
+    say(asking(round.phase === "Settled" ? "Paying everyone" : "Returning every payment"));
     const make = (n: number) => ({
       address: MULTICALL,
       abi: multicall,
@@ -46,7 +47,7 @@ async function net(id: bigint, say: Say) {
     const round = (await readRound(id))!;
     if (round.phase !== "Open" && round.phase !== "Netting") return;
     const all = 2 * round.desks.length;
-    say(round.cursor ? `Confirm in your wallet: step ${round.cursor} of ${all} is done` : "Confirm in your wallet");
+    say(asking(round.cursor ? `Netting, ${round.cursor} of ${all} steps done` : "Netting"));
     const make = (n: number) => call("net", id, BigInt(n));
     await send(make(await largest(all - round.cursor, make)));
   }
@@ -62,14 +63,14 @@ async function settle(id: bigint, say: Say) {
   // Someone may have asked already. An old "no" can be out of date, because a desk can still pay the rest.
   let answer = isSet((await readRound(id))!.outcome) ? await ask() : undefined;
   if (!answer?.yes) {
-    say("Confirm in your wallet: asking whether everyone paid in full");
+    say(asking("Asking whether everyone paid in full"));
     await send(call("requestOutcome", id));
     answer = await ask();
   }
   if (!answer.yes) {
     throw new Told("At least one payment fell short. Nobody can see whose. That desk can fund again until the time runs out, then anyone can settle.");
   }
-  say("Confirm in your wallet: settling");
+  say(asking("Settling"));
   await send(call("settle", id, answer.proof));
   await payOut(id, say);
 }
@@ -77,6 +78,7 @@ async function settle(id: bigint, say: Say) {
 /** The next step that belongs to nobody in particular. Any wallet may take it, and it shows the wallet nothing. */
 export function Finish({ round, refresh }: { round: Round; refresh: () => Promise<void> }) {
   const { id, phase, desks, now } = round;
+  const { seats } = useWallet();
   const act = (work: (id: bigint, say: Say) => Promise<void>) => async (say: Say) => {
     try {
       await work(id, say);
@@ -123,7 +125,7 @@ export function Finish({ round, refresh }: { round: Round; refresh: () => Promis
         {everyone && (
           <section className="step">
             <h2>Settle the round</h2>
-            <p>One answer becomes public: did everyone pay in full? If yes, the contract pays every desk. Any wallet can do this. It takes up to three confirmations.</p>
+            <p>One answer becomes public: did everyone pay in full? If yes, the contract pays every desk. Any wallet can do this.{!seats && " It takes up to three confirmations."}</p>
             <Action work={act(settle)}>Settle and pay everyone</Action>
           </section>
         )}
@@ -134,7 +136,7 @@ export function Finish({ round, refresh }: { round: Round; refresh: () => Promis
             <Action
               quiet={everyone}
               work={act(async (id, say) => {
-                say("Confirm in your wallet: cancelling");
+                say(asking("Cancelling"));
                 await send(call("cancel", id));
                 await payOut(id, say);
               })}

@@ -9,8 +9,15 @@ const REGROW = 700;
 const CARVE = 2300;
 const easeInOut = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
+type Props = {
+  debts: readonly number[];
+  moved: number;
+  /** For a real round: what to say about this block. It has no picture, so without WebGL there is no block at all. */
+  note?: string;
+};
+
 /** The carved block. A picture of it arrives with the page; the live one takes its place once it is ready. */
-export function Billet({ debts, moved }: { debts: readonly number[]; moved: number }) {
+export function Billet({ debts, moved, note }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Scene | null>(null);
   const progress = useRef(1);
@@ -70,9 +77,11 @@ export function Billet({ debts, moved }: { debts: readonly number[]; moved: numb
     };
   }, [debts, moved]);
 
+  if (note && state === "none") return null;
   return (
     <figure className="billet" data-live={state === "live" || undefined}>
       <div className="stage">
+        {!note && (
         <img
           src="/block.webp"
           srcSet="/block-small.webp 760w, /block.webp 1520w"
@@ -82,6 +91,7 @@ export function Billet({ debts, moved }: { debts: readonly number[]; moved: numb
           alt="A block made of six coloured layers, marked $4,650. Its middle is carved down to a thin waist marked $800."
           fetchPriority="high"
         />
+        )}
         <canvas ref={canvas} aria-hidden="true" />
       </div>
       <figcaption data-still={state === "none" || undefined}>
@@ -106,7 +116,7 @@ export function Billet({ debts, moved }: { debts: readonly number[]; moved: numb
           <span>{money(debts.reduce((a, b) => a + b, 0))} owed</span>
           <span>{money(moved)} moved</span>
         </p>
-        <p id="cut-note">One layer for each debt. The waist is cut to scale.</p>
+        <p id="cut-note">{note ?? "One layer for each debt. The waist is cut to scale."}</p>
       </figcaption>
     </figure>
   );

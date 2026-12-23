@@ -1,10 +1,20 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import type { Address } from "viem";
+import { DESKS } from "../lib/round.ts";
 import { connect, explain, forget, switchChain, walletStore, type Found } from "../lib/wallet.ts";
 
 export const useWallet = () => useSyncExternalStore(walletStore.subscribe, walletStore.get, walletStore.server);
 export const short = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
+/** What to call a desk: its short address or, in a practice round, its letter. */
+export function useNames() {
+  const { seats } = useWallet();
+  return (address: Address) => {
+    const i = seats?.indexOf(address) ?? -1;
+    return i < 0 ? short(address) : `Desk ${DESKS[i]}`;
+  };
+}
 
 /** Connects a wallet, or shows the one that is connected. */
 export function WalletPanel() {
