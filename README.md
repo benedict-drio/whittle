@@ -21,7 +21,9 @@ Who the members are, when they act, and whether the round settled. Rounds with f
 - All the other members together can work out one member's position, because they are its counterparties.
 
 ## The app
-`web/` has the landing page and an example round you can play with: sit at any of five desks, change the amounts it can see, and watch what it would pay or receive. It runs in the browser with plain arithmetic. Sealing real numbers opens once the contract is deployed.
+`web/` has the landing page and an example round you can play with: sit at any of five desks, change the amounts it can see, and watch what it would pay or receive. The sums are plain arithmetic, done in your browser. **Encrypt this row** encrypts one desk's numbers there with the Zama Protocol and asks the verifier on BSC testnet to judge them. No wallet needed.
+
+`/round` opens a real round from a browser wallet, and `/round/<number>` seals your row into it. Both work against a local copy of testnet, tested with Rabby. On the public site they wait for the contract to be deployed. The app has no screens yet for netting, funding or settling.
 
 ```sh
 cd web

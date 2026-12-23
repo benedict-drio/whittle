@@ -17,6 +17,8 @@ e2e/package.json, exact pins: @zama-fhe/sdk 3.10.0 · viem 2.58.15 · typescript
 | Every row after that, from 4 to 30 numbers | 3.5 to 5 s |
 | Public decryption with proof | 2.7 to 4.2 s |
 
+In Chrome, on the same connection: the first row took 12 to 14 s, of which 5 to 6 s was fetching the library and key (7.6 MB). Later rows took about 5 s. These are with the page isolated (COOP `same-origin`, COEP `credentialless`), which lets the encryption use several threads.
+
 Input proofs are 326 bytes for 4 numbers, 518 for 10 and 1,158 for 30.
 
 ## Contracts we call
@@ -44,3 +46,7 @@ Input proofs are 326 bytes for 4 numbers, 518 for 10 and 1,158 for 30.
 - A rehearsal takes about three minutes. About one is the netting step, probably because the local copy reads contract state from the public RPC as it goes. Not a measure of live speed.
 - bsc-testnet-rpc.publicnode.com limits log queries to 10,000 blocks. bsc-testnet.drpc.org failed 12 of 60 requests.
 - anvil charges 1 gwei by default. BSC testnet's price was 0.1 gwei.
+- Rabby reports an unknown network as error -32603 with the reason only in the message, not as the usual 4902. The app checks both.
+- Rabby cannot simulate transactions on BSC testnet. It shows "Simulation Not Supported" and the raw data, and signing still works.
+- Two transactions sent at once from one wallet can take the same nonce, so the app sends one at a time.
+- The SDK's browser worker gets 10 s to start by default, too short for a slow connection. The app raises it to 120 s.

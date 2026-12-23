@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { SealRow } from "./SealRow.tsx";
 import { DESKS, dollars, EXAMPLE, MAX_DEBT, parseAmount, plain, preview, type Said } from "../lib/round.ts";
 
 const OUTSIDER = DESKS.length;
@@ -79,6 +80,9 @@ export function Board() {
     // Only on arrival: from here on React hears every change itself.
   }, []);
 
+  // What this desk seals: what it owes every other desk, then what each of them owes it.
+  const others = DESKS.flatMap((_, i) => (i === seat ? [] : [i]));
+  const row = outside ? [] : [...others.map((c) => said.debtor[seat]![c]!), ...others.map((d) => said.creditor[d]![seat]!)];
   const position = outside ? null : preview(said, seat);
   return (
     <div className="table">
@@ -219,8 +223,10 @@ export function Board() {
             <p>Which desks are in the round, when each one acts, and whether the round settled.</p>
           </>
         )}
+        {!outside && <SealRow key={row.join()} row={row} desk={me!} />}
         <p className="waiting">
-          <strong>Sealing is not open yet.</strong> It opens when the contract is on testnet. Until then nothing you type leaves this page.
+          <strong>Sealing into a round is not open yet.</strong> It opens when the contract is on testnet. Until then this is an example, and
+          nothing is recorded.
         </p>
         {said !== EXAMPLE && (
           <button type="button" className="quiet" onClick={() => { setSaid(EXAMPLE); setTyping(null); setProblem(null); }}>
