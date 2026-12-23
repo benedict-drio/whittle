@@ -33,6 +33,8 @@ Input proofs are 326 bytes for 4 numbers, 518 for 10 and 1,158 for 30.
 ## Compute caps (read onchain)
 20,000,000 HCU per transaction and 5,000,000 per dependent chain. Costs at 16 members: one row 9,645,032 · request outcome 375,000. At any size: position 586,032 · fund 706,064 · release 586,032 (measured with our test token).
 
+Gas on Zama's deployed contracts, measured on a fork of BSC testnet: one row 1.43M at 6 desks and 4.05M at 16; every position 2.57M at 6 and 6.78M at 16. At 16 desks two rows fit in one transaction, and the compute cap refuses three, so netting takes 9 transactions.
+
 ## Traps
 - @fhevm/solidity's `latest` tag is 0.13.4. The version Zama's install guide uses is 0.14.9, under `next`.
 - OpenZeppelin 0.5.3 declares a peer on @fhevm/solidity 0.11.1. We override it; the tests cover the pair.
@@ -56,3 +58,5 @@ Input proofs are 326 bytes for 4 numbers, 518 for 10 and 1,158 for 30.
 - The gas a step needs depends on what others did in the same block. An exact estimate failed when four desks wrapped at once. The app adds 30%.
 - The token reverts if the payer has never held a balance, even for a payment of zero.
 - USDCMock mints at most 1,000,000 at a time.
+- The local cleartext copy spends more than twice the gas of the deployed contracts on a 16-desk row (9.4M against 4.0M). Netting there takes 18 transactions instead of 9.
+- A permission to read is dated by the computer's clock. If the chain's latest block is older, a read can be refused for a few seconds. Likely cause, not proven; the app keeps retrying for two minutes.

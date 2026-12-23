@@ -63,15 +63,24 @@ export function Row({ id, house, me, others, again, done }: { id: bigint; house:
         <p>Leave a box empty where there is no debt. It is sealed as a zero, so nobody can tell it was empty.</p>
       </div>
       <div className="rows">
+        <div className="cols" aria-hidden="true">
+          <span>Desk</span>
+          <span>You owe them</span>
+          <span>They owe you</span>
+        </div>
         {others.map((them, i) => (
-          <fieldset key={them}>
-            <legend>{short(them)}</legend>
-            {(["You owe them", "They owe you"] as const).map((label, n) => {
+          <div className="line" key={them}>
+            <span className="whole" aria-hidden="true">
+              {short(them)}
+            </span>
+            {[`You owe ${short(them)}`, `${short(them)} owes you`].map((label, n) => {
               const k = 2 * i + n;
               const isWrong = wrong === k;
               return (
                 <div className="field" key={label}>
-                  <label htmlFor={`${field}-${k}`}>{label}</label>
+                  <label className="sr" htmlFor={`${field}-${k}`}>
+                    {label}
+                  </label>
                   <input
                     id={`${field}-${k}`}
                     inputMode="decimal"
@@ -100,7 +109,7 @@ export function Row({ id, house, me, others, again, done }: { id: bigint; house:
                 “{text[wrong]}” is not an amount. Write it like 1200 or 1200.50.
               </p>
             )}
-          </fieldset>
+          </div>
         ))}
       </div>
       <button type="submit" className="go" aria-disabled={busy || undefined}>
