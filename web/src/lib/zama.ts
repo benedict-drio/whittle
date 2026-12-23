@@ -13,11 +13,22 @@ let started: Promise<ZamaSDK> | undefined;
 
 /** Loads Zama's library and public key, about 8 MB, once. Call it early: it is most of the wait. */
 export function warmUp(): Promise<ZamaSDK> {
-  started ??= load().catch((error) => {
+  started ??= loadPatiently().catch((error) => {
     started = undefined;
     throw error;
   });
   return started;
+}
+
+/** One dropped connection in 8 MB is common, so it is worth two more tries before saying so. */
+async function loadPatiently(tries = 3): Promise<ZamaSDK> {
+  try {
+    return await load();
+  } catch (error) {
+    if (tries <= 1) throw error;
+    await new Promise((done) => setTimeout(done, 1_000));
+    return loadPatiently(tries - 1);
+  }
 }
 
 async function load() {

@@ -50,3 +50,5 @@ Input proofs are 326 bytes for 4 numbers, 518 for 10 and 1,158 for 30.
 - Rabby cannot simulate transactions on BSC testnet. It shows "Simulation Not Supported" and the raw data, and signing still works.
 - Two transactions sent at once from one wallet can take the same nonce, so the app sends one at a time.
 - The SDK's browser worker gets 10 s to start by default, too short for a slow connection. The app raises it to 120 s.
+- MetaMask's site scanner rates whittle-zeta.vercel.app "BLOCK" (checked 2026-12-23), so MetaMask may refuse to work with the live site. Rabby connects to it with a "very low popularity" notice.
+- A dropped connection while Zama's library or key downloads fails the whole setup. The app tries three times before it says so.
