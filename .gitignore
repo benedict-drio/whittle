@@ -1,0 +1,24 @@
+# private
+internal/
+.env*
+!.env.example
+CLAUDE.local.md
+.claude/settings.local.json
+*.pem
+*.key
+*.keystore
+# build output
+node_modules/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+# tools
+.playwright-mcp/
+.impeccable/
+ui-audit/
+.vercel/
+.DS_Store

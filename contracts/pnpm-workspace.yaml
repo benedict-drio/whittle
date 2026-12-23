@@ -1,0 +1,5 @@
+nodeLinker: hoisted
+peerDependencyRules:
+  allowedVersions:
+    # OpenZeppelin 0.5.3 pins 0.11.1; the BSC testnet config only exists from 0.14.x. Tests cover the pair.
+    "@fhevm/solidity": "0.14.9"
