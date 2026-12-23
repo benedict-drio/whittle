@@ -5,16 +5,28 @@ import type { Billet as Scene } from "../scene/billet.ts";
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
+const REGROW = 700;
+const CARVE = 2300;
+const easeInOut = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
+
 /** The carved block. A picture of it arrives with the page; the live one takes its place once it is ready. */
 export function Billet({ debts, moved }: { debts: readonly number[]; moved: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Scene | null>(null);
   const progress = useRef(1);
+  const opening = useRef(0);
   const [state, setState] = useState<"still" | "live" | "none">("still");
   const [value, setValue] = useState(100);
 
+  function show(next: number) {
+    progress.current = next;
+    setValue(Math.round(next * 100));
+    scene.current?.cut(next);
+  }
+
   useEffect(() => {
     let gone = false;
+    let opened = false;
     const start = async () => {
       try {
         const { mountBillet } = await import("../scene/billet.ts");
@@ -22,8 +34,25 @@ export function Billet({ debts, moved }: { debts: readonly number[]; moved: numb
         await document.fonts.load(`800 40px ${family}`);
         if (gone || !canvas.current) return;
         const fine = matchMedia("(min-width: 900px)").matches;
-        scene.current = mountBillet(canvas.current, { debts, moved, font: family, fine, onRest: () => setState("live") });
+        scene.current = mountBillet(canvas.current, { debts, moved, font: family, fine, onRest });
+        const from = performance.now();
         scene.current.cut(progress.current);
+        function onRest() {
+          setState("live");
+          if (opened) return;
+          opened = true;
+          // Once, and only for people who can enjoy it: grow the block back, then carve it while the slider follows.
+          const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const slow = performance.now() - from > 2500;
+          if (!calm && !slow && !document.hidden && scrollY < innerHeight / 2) opening.current = requestAnimationFrame(open);
+        }
+        let began = 0;
+        function open(now: number) {
+          began ||= now;
+          const t = now - began;
+          show(t < REGROW ? 1 - easeInOut(t / REGROW) : easeInOut(Math.min(1, (t - REGROW) / CARVE)));
+          opening.current = t < REGROW + CARVE ? requestAnimationFrame(open) : 0;
+        }
       } catch {
         // No WebGL here. The picture stays, and it already shows the finished cut.
         if (!gone) setState("none");
@@ -32,6 +61,7 @@ export function Billet({ debts, moved }: { debts: readonly number[]; moved: numb
     const idle = typeof requestIdleCallback === "function" ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 600);
     return () => {
       gone = true;
+      cancelAnimationFrame(opening.current);
       if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle as number);
       else clearTimeout(idle);
       scene.current?.dispose();
@@ -65,11 +95,10 @@ export function Billet({ debts, moved }: { debts: readonly number[]; moved: numb
           style={{ "--done": `${value}%` } as React.CSSProperties}
           aria-describedby="cut-note"
           aria-valuetext={value === 0 ? "Uncut: everything owed" : value === 100 ? "Fully cut: only what moves" : `${value}% cut`}
+          onPointerDown={() => cancelAnimationFrame(opening.current)}
           onChange={(e) => {
-            const next = Number(e.target.value);
-            setValue(next);
-            progress.current = next / 100;
-            scene.current?.cut(progress.current);
+            cancelAnimationFrame(opening.current);
+            show(Number(e.target.value) / 100);
           }}
         />
         <p className="ends" aria-hidden="true">

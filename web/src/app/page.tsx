@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Billet } from "../components/Billet.tsx";
-import { dollars, EXAMPLE, net } from "../lib/round.ts";
+import { agreedDebts, dollars, EXAMPLE, net } from "../lib/round.ts";
 
 const { owed, moved, desks } = net(EXAMPLE);
-const agreed = EXAMPLE.debtor.flatMap((row, d) => row.filter((amount, c) => amount > 0n && amount === EXAMPLE.creditor[d]?.[c]));
+const agreed = agreedDebts(EXAMPLE);
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven"];
 
 const READERS = ["That desk", "The other side", "Others"];

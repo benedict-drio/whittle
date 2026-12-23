@@ -50,6 +50,9 @@ export function studio(canvas: HTMLCanvasElement, onRest: () => void) {
   };
   const sun = light("#fff2e0", 2.5, 2048);
   const sky = light("#dfe9ff", 1.25, 1024);
+  // Blurred so that the few passes there is time for while the block moves still read as one soft shadow.
+  sun.shadow.radius = 4;
+  sky.shadow.radius = 14;
 
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
@@ -105,10 +108,17 @@ export function studio(canvas: HTMLCanvasElement, onRest: () => void) {
     renderer.render(flat, flatCamera);
   }
 
-  function tick() {
+  // Twice the passes where the machine keeps up, half where it does not.
+  let perFrame = 5;
+  let last = 0;
+  let pace = 16;
+  function tick(now: number) {
     raf = 0;
+    if (now - last < 200) pace += (now - last - pace) * 0.1;
+    last = now;
+    perFrame = pace < 19 ? 10 : pace < 30 ? 5 : 3;
     if (gone || !shot) return;
-    for (let k = 0; k < 5 && pass < PASSES; k++) expose();
+    for (let k = 0; k < perFrame && pass < PASSES; k++) expose();
     print.uniforms.map!.value = sheet!.texture;
     quad.material = print as never;
     renderer.setRenderTarget(null);

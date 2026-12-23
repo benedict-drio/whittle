@@ -1,14 +1,44 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { DESKS, dollars, EXAMPLE, MAX_DEBT, parseAmount, plain, preview, type Said } from "../lib/round.ts";
 
 const OUTSIDER = DESKS.length;
 const SEATS = [...DESKS, "Outsider"];
 
+const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+
 /** Every key is a number some desk seals. You can read a key only from one of the two desks it belongs to. */
 export function Board() {
   const [seat, setSeat] = useState(1);
+  /** Motion follows a tap or a click. It never plays on arrival, and never makes the keyboard wait. */
+  const pointer = useRef(false);
+  const calm = () => !pointer.current || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
+    const touched = () => void (pointer.current = true);
+    const typed = () => void (pointer.current = false);
+    addEventListener("pointerdown", touched);
+    addEventListener("keydown", typed);
+    return () => {
+      removeEventListener("pointerdown", touched);
+      removeEventListener("keydown", typed);
+    };
+  }, []);
+  // React calls these when an element appears, so only keys whose reader changed turn over.
+  const turnOver = useCallback((key: HTMLElement | null) => {
+    if (!key || calm()) return;
+    const cell = key.closest("td")!;
+    key.animate([{ opacity: 0, transform: "perspective(500px) rotateX(-70deg)" }, {}], {
+      duration: 280,
+      easing: EASE_OUT,
+      fill: "backwards",
+      // A wave from the top left, where the light comes from.
+      delay: (cell.cellIndex + (cell.parentElement as HTMLTableRowElement).rowIndex) * 22,
+    });
+  }, []);
+  const settle = useCallback((figure: HTMLElement | null) => {
+    if (figure && !calm()) figure.animate([{ opacity: 0.3, transform: "translateY(0.2em)" }, {}], { duration: 220, easing: EASE_OUT });
+  }, []);
   const [said, setSaid] = useState<Said>(EXAMPLE);
   const [typing, setTyping] = useState<{ cell: string; text: string } | null>(null);
   const [problem, setProblem] = useState<{ cell: string; text: string } | null>(null);
@@ -88,7 +118,7 @@ export function Board() {
                   if (d !== seat && c !== seat) {
                     return (
                       <td key={cell}>
-                        <div className="key">
+                        <div className="key" ref={turnOver}>
                           <span className="sr">Hidden</span>
                         </div>
                       </td>
@@ -103,6 +133,7 @@ export function Board() {
                       <input
                         className="key"
                         data-zero={(!editing && amount === 0n) || undefined}
+                        ref={turnOver}
                         style={{ "--chars": Math.max(4, shown.length) } as React.CSSProperties}
                         aria-label={d === seat ? `You owe Desk ${creditor}` : `Desk ${debtor} owes you`}
                         aria-invalid={wrong || undefined}
@@ -155,9 +186,9 @@ export function Board() {
                 <dd>{dollars(position.owed)}</dd>
               </div>
             </dl>
-            <p className="result" data-pays={position.pays > 0n || undefined}>
+            <p className="result" role="status" data-pays={position.pays > 0n || undefined}>
               <span>{position.pays > 0n ? "You pay" : position.receives > 0n ? "You receive" : "You are even"}</span>
-              <strong>{dollars(position.pays + position.receives)}</strong>
+              <strong key={String(position.pays - position.receives)} ref={settle}>{dollars(position.pays + position.receives)}</strong>
               <span>if every debt matches</span>
             </p>
             <h3>Who else can read this</h3>

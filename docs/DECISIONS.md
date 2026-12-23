@@ -41,3 +41,12 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** the product is mostly money figures, which must be clear and line up in columns.
 **Decision:** Red Hat Display for headings and figures, Red Hat Text for reading, Stack Sans Notch for the name only. All three are under the SIL Open Font License.
 **Alternatives:** five other families, set side by side on the real screen. Some had digits that did not align, others uneven spacing around "$" and ",".
+
+## D-009 · The logo is a block with three cuts · 2026-12-23 · accepted
+**Context:** the mark has to read at 16 pixels, on light and dark tabs.
+**Decision:** a blue block whose three cuts show the orange and pink layers under it and leave a W. It is the favicon, the home-screen icon and the header mark.
+**Alternatives:** four drawn versions of the carved block's outline and of a plain W. At small sizes the outlines looked like a spool or an hourglass.
+
+## D-010 · Motion explains, or it is left out · 2026-12-23 · accepted
+**Decision:** the block is carved once on arrival, with the slider following. Keys turn over when their reader changes, and a new result settles into place. Nothing else moves on its own.
+**Consequences:** none of it plays for people who ask for reduced motion. Keyboard changes on the board are instant, and touching the slider stops the opening.

@@ -54,6 +54,11 @@ export const preview = ({ debtor, creditor }: Said, desk: number): Position =>
   position(sum(debtor[desk] ?? []), sum(creditor.map((row) => row[desk] ?? 0n)));
 
 /** Reads "1,200", "$1200.50" or "" (zero). Null when it is not an amount a desk can seal. */
+/** Every debt both desks agree on, in the order the block stacks them. */
+export function agreedDebts(said: Said): bigint[] {
+  return said.debtor.flatMap((row, d) => row.filter((amount, c) => amount > 0n && amount === said.creditor[d]?.[c]));
+}
+
 export function parseAmount(text: string): bigint | null {
   const plain = text.replace(/[$,\s]/g, "");
   if (plain === "") return 0n;
