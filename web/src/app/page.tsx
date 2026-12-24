@@ -1,11 +1,18 @@
 import Link from "next/link";
 import { Billet } from "../components/Billet.tsx";
-import { PRACTICE } from "../lib/chain.ts";
+import { Rival } from "../components/Rival.tsx";
+import { EXPLORER, HOUSE, PRACTICE } from "../lib/chain.ts";
 import { agreedDebts, dollars, EXAMPLE, net } from "../lib/round.ts";
+import { savedRound } from "../lib/saved.ts";
 
 const { owed, moved, desks } = net(EXAMPLE);
 const agreed = agreedDebts(EXAMPLE);
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven"];
+
+/** A finished round to look up, played with Rabby and five other desks. */
+const PROOF = "6";
+const proof = savedRound(PROOF);
+const seats = proof?.trail.find(({ step }) => step === "Seal")?.transactions.length ?? 0;
 
 const READERS = ["That desk", "The other side", "Others"];
 const SIGHT: [string, string[]][] = [
@@ -31,10 +38,19 @@ export default function Home() {
             {PRACTICE ? "Play a round" : "Try the example"}
           </Link>
           <p className="note">
-            One round: {words[desks.length]} desks, {words[agreed.length]} debts. No wallet needed.
+            No wallet needed. {PRACTICE && "Live on BNB Smart Chain testnet, built with the Zama Protocol. "}
+            The figures are an example: {words[desks.length]} desks, {words[agreed.length]} debts.
           </p>
         </div>
         <Billet debts={agreed.map((amount) => Number(amount / 1_000_000n))} moved={Number(moved / 1_000_000n)} />
+      </section>
+
+      <section className="block" aria-labelledby="rival">
+        <h2 id="rival">What a rival can read</h2>
+        <p className="lede">
+          The same {words[desks.length]} desks and the same {words[agreed.length]} debts, seen by someone who is on neither side of any of them.
+        </p>
+        <Rival />
       </section>
 
       <section className="block" aria-labelledby="sight">
@@ -94,6 +110,29 @@ export default function Home() {
           </li>
         </ol>
       </section>
+
+      {proof && (
+        <section className="block proof" aria-labelledby="proof">
+          <h2 id="proof">A round you can check</h2>
+          <p className="shrink">
+            Owed {dollars(proof.totals[0])}.
+            <br />
+            Moved {dollars(proof.totals[1])}.
+          </p>
+          <div>
+            <p>
+              Round {PROOF} settled on BNB Smart Chain testnet with {words[seats]} desks. We played it ourselves, with test money. The desks
+              agreed to publish these two totals before they sealed. Every other amount stays hidden.
+            </p>
+            <Link className="quiet" href={`/round/${PROOF}`}>
+              See round {PROOF} and its transactions
+            </Link>
+            <a className="quiet" href={`${EXPLORER}/address/${HOUSE}`}>
+              See the contract on BscScan
+            </a>
+          </div>
+        </section>
+      )}
     </>
   );
 }

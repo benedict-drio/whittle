@@ -34,6 +34,7 @@ h2 { font-size: clamp(1.875rem, 1.4rem + 1.8vw, 3rem); }
 h3 { font-size: 1.25rem; letter-spacing: -0.015em; }
 .lede { font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem); line-height: 1.45; max-width: 36ch; text-wrap: pretty; }
 .fine, .note { font-size: 0.9375rem; color: var(--ink-soft); }
+.note { max-width: 38ch; text-wrap: pretty; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: var(--gut); top: -5rem; background: var(--ink); color: var(--bone); padding: 0.75rem 1rem; z-index: 9; }
 .skip:focus { top: 0.75rem; }
@@ -148,19 +149,30 @@ input[type="range"]::-moz-range-thumb { width: 34px; height: 40px; border: 0; bo
   display: block; width: 100%; aspect-ratio: 1; border: 0; border-radius: clamp(10px, 2.8cqi, 20px); background: linear-gradient(160deg, #4d8473, var(--blank) 55%);
   box-shadow: inset 1px 1.5px 0 #ffffff40, inset -1px -2px 4px #0003, 0 clamp(4px, 1.1cqi, 8px) 0 var(--blank-side), 5px clamp(9px, 2.8cqi, 20px) clamp(8px, 2cqi, 16px) -3px #000a;
 }
-input.key {
-  text-align: center; padding: 0; color: var(--ink); cursor: text;
+input.key { cursor: text; }
+input.key, .key[data-open] {
+  text-align: center; padding: 0; color: var(--ink);
   font: 700 clamp(0.625rem, calc(23cqi / var(--chars)), 1.75rem)/1 var(--display); letter-spacing: -0.015em;
   background: linear-gradient(160deg, #fffef9, #f3eddf 60%);
   box-shadow: inset 1.5px 2px 0 #fff, inset -1px -2px 4px #a3977c66, 0 clamp(4px, 1.1cqi, 8px) 0 var(--bone-side), 5px clamp(9px, 2.8cqi, 20px) clamp(8px, 2cqi, 16px) -3px #000a;
   transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-input.key[data-zero] { color: #59655e; font-weight: 500; }
+.key[data-open] { --chars: 5; display: grid; place-items: center; }
+input.key[data-zero], .key[data-open][data-zero] { color: #59655e; font-weight: 500; }
 input.key:hover { transform: translateY(1.5px); }
 input.key:focus { outline: 3px solid #ffc52e; outline-offset: 3px; transform: translateY(clamp(3px, 0.8cqi, 6px)); box-shadow: inset 1.5px 2px 0 #fff, inset -1px -2px 4px #a3977c66, 0 2px 0 var(--bone-side), 2px 5px 6px -1px #000a; }
 input.key[aria-invalid] { outline: 3px dashed #ffb39b; outline-offset: 3px; }
 .none { position: relative; }
 .none::after { content: ""; position: absolute; inset: 18%; border-radius: 30%; box-shadow: inset 1px 2px 4px #0009, 0 1px 0 #ffffff24; }
+
+/* The same keys twice: in plain numbers, and sealed. */
+.rival { margin-top: 2rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem clamp(1.5rem, 4vw, 4rem); max-width: 82rem; }
+.rival .tray { margin-top: 1rem; max-width: none; }
+.rival .key { aspect-ratio: 4 / 3; }
+.rival p { margin-top: 1.25rem; max-width: 52ch; text-wrap: pretty; }
+.proof { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); max-width: calc(82rem + 2 * var(--gut)); }
+.proof > div { display: grid; justify-items: start; align-content: start; gap: 0.25rem; }
+.proof > div p { max-width: 52ch; margin-bottom: 0.75rem; }
 
 .slip { padding-top: 0.5rem; display: grid; gap: 0.75rem; align-content: start; min-width: 0; }
 .slip h3 { margin-top: 0.5rem; font-size: 1.0625rem; }
@@ -315,6 +327,9 @@ form.stack { margin-top: 0; }
   .billet figcaption { margin-inline: auto; width: 100%; padding-bottom: 1.5rem; }
   .tray { margin-inline: 0; max-width: 36rem; }
   .slip { max-width: 36rem; }
+  .rival, .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rival h3 { white-space: nowrap; }
+  .proof h2 { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) {
   .base { grid-template-columns: 1fr minmax(20rem, 28rem); }
@@ -322,7 +337,7 @@ form.stack { margin-top: 0; }
   .hero { min-height: calc(100svh - 92px); column-gap: 0; }
   .say { padding-bottom: 5.5rem; }
   .table { column-gap: clamp(2rem, 4vw, 4.5rem); grid-template: auto 1fr / auto minmax(18rem, 30rem); justify-content: space-between; }
-  .tray { grid-area: 1 / 1 / 3 / 2; max-width: none; width: min(56vw, clamp(32rem, 100svh - 17.5rem, 46rem)); }
+  .table > .tray { grid-area: 1 / 1 / 3 / 2; max-width: none; width: min(56vw, clamp(32rem, 100svh - 17.5rem, 46rem)); }
   .table > .seats { grid-area: 1 / 2; }
   .slip { grid-area: 2 / 2; }
 }
