@@ -18,7 +18,7 @@ e2e/package.json, exact pins: @zama-fhe/sdk 3.10.0 · viem 2.58.15 · typescript
 | Public decryption with proof | 2.7 to 4.2 s |
 
 In Chrome, on the same connection: the first row took 12 to 14 s, of which 5 to 6 s was fetching the library and key (7.6 MB). Later rows took about 5 s. These are with the page isolated (COOP `same-origin`, COEP `credentialless`), which lets the encryption use several threads.
-Safari's engine ignores `credentialless` and falls back to one thread, so the app sends `require-corp` instead (2026-12-24). In WebKit 27.2 encrypting the first row went from 18 s to 8 s, the same as Chrome and Firefox. With `require-corp`, anything loaded from another site must allow it (CORS or CORP); the RPC, the relayer and Zama's files do.
+Safari's engine ignores `credentialless` and falls back to one thread, so the app sends `require-corp` instead (2026-12-24). In WebKit 27.2 encrypting the first row went from 18 s to 8 s on a local build and 12 s on the public site. Chrome and Firefox took 8 s on the local build. With `require-corp`, anything loaded from another site must allow it (CORS or CORP); the RPC, the relayer and Zama's files do.
 
 Input proofs are 326 bytes for 4 numbers, 518 for 10 and 1,158 for 30.
 
