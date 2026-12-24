@@ -2,7 +2,7 @@
 
 **Firms that owe each other cancel their debts under encryption and move only the difference.**
 
-An entry for the BNB Privacy Hackathon, in Zama's track, Confidential Onchain Finance. Live on BNB Smart Chain testnet: [app](https://whittle-zeta.vercel.app) · [practice round, no wallet needed](https://whittle-zeta.vercel.app/try) · [contract](contracts/src/NettingHouse.sol) · [proof of each claim](docs/EVIDENCE.md)
+An entry for the BNB Privacy Hackathon, in Zama's track, Confidential Onchain Finance. Live on BNB Smart Chain testnet: [app](https://whittle-zeta.vercel.app) · [video](https://youtu.be/7BPmYYy2dzs) · [practice round, no wallet needed](https://whittle-zeta.vercel.app/try) · [contract](contracts/src/NettingHouse.sol) · [proof of each claim](docs/EVIDENCE.md)
 
 [![Owe $4,650. Move $800. A block of six coloured layers, one for each debt, carved down to a narrow waist.](web/src/app/opengraph-image.png)](https://whittle-zeta.vercel.app)
 
@@ -18,6 +18,7 @@ It runs on BNB Smart Chain testnet, with test money. The contracts have not been
 
 | | Takes | You need |
 |---|---|---|
+| **[Watch the video](https://youtu.be/7BPmYYy2dzs)**: why desks need this, and a real round on BSC testnet from the first click to the payout | under 3 minutes | nothing |
 | **[Play a whole round](https://whittle-zeta.vercel.app/try)** on BSC testnet. Sit at desk D, then at E, then at A, and compare what each one can read | about 3 minutes | nothing, not even a wallet |
 | **[See a settled round](https://whittle-zeta.vercel.app/round/6)**: six desks, $5,900 owed, $1,050 moved, with a link to each of its transactions. [The same as JSON](docs/evidence/round-6.json) | 1 minute | nothing |
 | **[Read the contract](contracts/src/NettingHouse.sol)**: the whole of the netting is one file | 10 minutes | nothing |
