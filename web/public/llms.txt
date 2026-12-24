@@ -1,0 +1,43 @@
+# Whittle
+
+> Firms that owe each other cancel their debts under encryption and move only the difference.
+
+Whittle is a confidential netting app for trading desks, built with the Zama Protocol on BNB Smart Chain testnet. Each desk encrypts what it owes, and is owed by, every other desk. The contract cancels the debts on encrypted numbers, and each desk sees what it owes before it pays. It uses test money, and the contracts have not been audited.
+
+The example round: five desks owe each other $4,650, and only $800 has to move.
+
+## How a round goes
+
+1. Seal: every desk encrypts one row, zeros included, so the row does not show who it trades with.
+2. Net: a debt counts only when both desks sealed the same amount. If they did not, only those two desks can see it.
+3. Fund: each desk reads its own result, then every desk makes the same payment call, even when it owes nothing.
+4. Settle: one answer becomes public, whether everyone paid in full. If yes, each desk is paid. If not by the deadline, everyone is refunded.
+
+## Who can read what
+
+- The amount of a debt: its two desks.
+- Whether a debt matched: its two desks.
+- What a desk pays or receives: that desk.
+- Who is in a round, when they act, and whether it settled: everyone.
+- Two totals: everyone, only if a round of five or more desks agreed to publish them before anyone sealed.
+
+## Limits
+
+- One desk that does not pay cancels the round. Everyone gets their money back, but loses the time.
+- All the other desks together can work out one desk's position.
+- Paying in a second time suggests that a desk was short the first time.
+- Decryption relies on Zama's network to follow the permissions the contract sets.
+
+## Try it
+
+- [Play a whole round](https://whittle-zeta.vercel.app/try): real transactions on BSC testnet, no wallet needed, about three minutes. Needs JavaScript
+- [A settled round of six desks](https://whittle-zeta.vercel.app/round/6): $5,900 owed, $1,050 moved. Needs JavaScript
+- [The same round's transactions](https://raw.githubusercontent.com/benedict-drio/whittle/main/docs/evidence/round-6.json): JSON
+
+## Read more
+
+- [README](https://raw.githubusercontent.com/benedict-drio/whittle/main/README.md): the problem, answers to the judging criteria, and commands that check the claims
+- [The contract](https://raw.githubusercontent.com/benedict-drio/whittle/main/contracts/src/NettingHouse.sol): NettingHouse, at 0xB179A6bb554E99CcD00d65779de032AF7F76AeeC on BSC testnet
+- [What has been tested](https://raw.githubusercontent.com/benedict-drio/whittle/main/docs/EVIDENCE.md): every public claim and its proof
+- [Design decisions](https://raw.githubusercontent.com/benedict-drio/whittle/main/docs/DECISIONS.md)
+- [Source code](https://github.com/benedict-drio/whittle)

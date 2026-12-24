@@ -8,7 +8,7 @@ At the end of a day, a trading desk can owe several others and be owed by severa
 
 But normally, whoever does the netting sees who owes whom, and how much. Do it in the open on a public chain, and everyone does.
 
-Whittle gives that job to a contract that cannot read the numbers. Each desk encrypts its debts in the browser. The contract cancels them with the Zama Protocol's fully homomorphic encryption, tells each desk its own result and nobody else's, then collects and pays out the differences in a confidential dollar.
+Whittle gives that job to a contract that cannot read the numbers. Each desk encrypts its debts in the browser. The contract cancels them with the Zama Protocol's fully homomorphic encryption, tells each desk its own result and nobody else's, then collects and pays out the differences in a confidential dollar. **You see what you owe before you pay.**
 
 It runs on BNB Smart Chain testnet, with test money. The contracts have not been audited.
 
@@ -66,7 +66,7 @@ One click starts a real round, with no wallet to install. A desk types plain amo
 ### Mainnet readiness
 > *Is the code clean, well-tested, and documented?*
 
-- **Tested:** 41 contract tests, from random webs of debts compared with plain netting to desks that collude, stall or bring a false proof. Taking out the debt cap, the two-sided match, the all-funded check or the paid-once flag makes at least one fail.
+- **Tested:** 41 contract tests, from random webs of debts compared with plain netting to desks that collude, stall or bring a false proof. A script takes ten rules out of the contract one at a time, and each time a test fails.
 - **Nobody in charge:** NettingHouse has no owner, no fee and no upgrade. If a round is not funded in time, anyone can cancel it, and every payment goes back.
 - **Documented:** [what was checked, and how](docs/EVIDENCE.md), [why it is built this way](docs/DECISIONS.md), and [what we learned about the tools](docs/CONTEXT.md).
 - **Still missing:** an audit, the Zama Protocol on BNB Chain mainnet, which [Zama plans for 2027](https://www.zama.org/post/zama-developer-program-mainnet-season-6-build-confidential-finance-on-bnb-chain), and a confidential dollar that desks really hold.
@@ -88,6 +88,9 @@ cast call $HOUSE "seatOf(uint256,address)((bool,bool,bool,bytes32,bytes32,bytes3
 
 # Every test, from a clean clone. Also needs Node 24 or later, and pnpm
 git clone https://github.com/benedict-drio/whittle.git && cd whittle && ./scripts/ci.sh
+
+# Then break the contract's rules one at a time, on temporary copies, and watch a test notice
+node scripts/break-rules.ts
 ```
 
 ## How a round works

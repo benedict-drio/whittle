@@ -7,10 +7,11 @@ Proofs are append-only. Claims are re-checked against live state before anything
 | C-1 | Firms that owe each other cancel their debts under encryption and move only the difference | README, site | E-001, E-012, E-013, E-015 to E-017 | verified on BSC testnet, with test money | 2026-12-24 |
 | C-2 | Nobody but the two parties can see whether a debt exists or matched | site, as a table of who can read what | E-001, E-009, E-012, E-017 | qualified: membership and timing are public, and calling fund a second time suggests a member was short | 2026-12-24 |
 | C-3 | Eleven rounds had settled on BSC testnet by 24 December 2026, all played by us or our scripts | README | E-024 | verified | 2026-12-24 |
-| C-4 | Removing the debt cap, the two-sided match, the all-funded check or the paid-once flag makes at least one test fail | README | E-001, E-025 | verified | 2026-12-24 |
+| C-4 | Taking any one of ten rules out of the contract makes a test fail | README | E-027 | verified | 2026-12-24 |
 | C-5 | NettingHouse has no owner, no fee and no upgrade, and anyone can cancel a round that was not funded in time | README | the contract's source, E-014; `test_aRoundThatIsNotFundedRefundsEveryone` | verified | 2026-12-24 |
 | C-6 | Stablecoins need full prefunding; on CHIPS, $1 of funding supports about $26 of payments; Cycles nets for trading firms with trusted hardware and zero-knowledge proofs | README | the pages linked beside each | what those sources say, read that day | 2026-12-24 |
 | C-7 | Whole rounds have been played in Chrome, Firefox and WebKit | README | E-015, E-021, E-023 | verified; the Safari app and a real phone were not tried | 2026-12-24 |
+| C-8 | A desk sees what it owes before it pays | README, site, llms.txt | the contract's source: a desk can read its position when netting ends, and `fund` is the first call that moves money; E-012, E-015 | verified | 2026-12-24 |
 
 ## Proofs
 | # | Date | Shows | Proof |
@@ -41,3 +42,4 @@ Proofs are append-only. Claims are re-checked against live state before anything
 | E-024 | 2026-12-24 | Rounds 2 to 10, 12 and 13 are in phase 4, settled. Round 1 was never finished and round 11 was funded but not settled | `cast call 0xB179A6bb554E99CcD00d65779de032AF7F76AeeC "round(uint256)(uint8)" <number> --rpc-url https://bsc-testnet-rpc.publicnode.com` |
 | E-025 | 2026-12-24 | From a clean clone, `./scripts/ci.sh` passes: 41 contract tests pass and one, the fork test, is skipped. With each of the four rules of C-4 removed in turn, at least one test fails | `./scripts/ci.sh` |
 | E-026 | 2026-12-24 | axe finds no WCAG 2.2 A or AA violation on `/`, `/play`, `/try`, `/round` and a settled round on the public site. It covers only what a scanner can check | https://whittle-zeta.vercel.app |
+| E-027 | 2026-12-24 | Ten rules of NettingHouse, taken out one at a time on temporary copies: each time at least one test fails. The rules cover matching, the debt cap, who learns what, published totals, settling and paying out | `node scripts/break-rules.ts`, about a minute |

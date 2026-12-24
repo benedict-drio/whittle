@@ -26,7 +26,7 @@ export default function Home() {
             <br />
             Move {dollars(moved)}.
           </h1>
-          <p className="lede">Trading desks cancel what they owe each other, under encryption, and pay only the difference.</p>
+          <p className="lede">Trading desks cancel what they owe each other, under encryption. You see what you owe before you pay, and pay only the difference.</p>
           <Link className="go" href={PRACTICE ? "/try" : "/play"}>
             {PRACTICE ? "Play a round" : "Try the example"}
           </Link>
@@ -86,7 +86,7 @@ export default function Home() {
           </li>
           <li>
             <h3>Fund</h3>
-            <p>Every desk makes the same payment call, even when it owes nothing, so making the call does not show who owes.</p>
+            <p>Each desk reads its own result before it is asked for any money. Then every desk makes the same payment call, even when it owes nothing, so the call does not show who owes.</p>
           </li>
           <li>
             <h3>Settle</h3>
