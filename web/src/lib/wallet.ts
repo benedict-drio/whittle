@@ -24,6 +24,8 @@ export type Found = {
   seats?: readonly Address[];
   /** Practice only: brings gas money over from another desk. */
   refuel?: (to: Address, wei: bigint) => Promise<void>;
+  /** Practice only: what its desks pay for gas. */
+  gasPrice?: () => Promise<bigint>;
 };
 export type Wallet = { found: readonly Found[]; name?: string; account?: Address; rightChain: boolean; seats?: readonly Address[] };
 
@@ -185,8 +187,7 @@ export function send(call: Call): Promise<TransactionReceipt> {
     // Simulating first turns a refusal into a named error before the wallet opens.
     const { request } = await chain.simulateContract({ ...call, account });
     // Some wallets offer several times what this chain charges, so name the price: today's, and a fifth more.
-    const [price, gas, balance] = await Promise.all([chain.getGasPrice(), chain.estimateContractGas({ ...call, account }), chain.getBalance({ address: account })]);
-    const gasPrice = (price * 12n) / 10n;
+    const [gasPrice, gas, balance] = await Promise.all([active?.gasPrice?.() ?? chain.getGasPrice().then((price) => (price * 12n) / 10n), chain.estimateContractGas({ ...call, account }), chain.getBalance({ address: account })]);
     // What a step costs depends on what other desks did in the same block, so an exact estimate can fall short.
     const limit = (gas * 13n) / 10n;
     if (balance < limit * gasPrice && active?.refuel) await active.refuel(account, limit * gasPrice * 2n - balance);

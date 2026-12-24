@@ -20,6 +20,17 @@ export const MULTICALL: Address = network.contracts.multicall3.address;
 
 export const chain = createPublicClient({ chain: network, transport: http(RPC_URL, { batch: true }) });
 
+/**
+ * What a practice desk pays for gas: the chain's price and a fifth more, up to 0.15 gwei. The quoted price follows what
+ * others pay, and on testnet it jumps tenfold when a few of them overpay. Blocks go on accepting this one, and the
+ * desks are lent enough for it.
+ */
+const MOST = 150_000_000n;
+export async function practiceGasPrice(): Promise<bigint> {
+  const price = ((await chain.getGasPrice()) * 12n) / 10n;
+  return price < MOST ? price : MOST;
+}
+
 /** Zama's settings for this chain. Loaded on demand: they come with a large library. */
 export async function zamaNetwork() {
   const [{ web }, { bscTestnet: preset }] = await Promise.all([import("@zama-fhe/sdk/web"), import("@zama-fhe/sdk/chains")]);

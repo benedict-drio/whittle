@@ -6,7 +6,7 @@ Proofs are append-only. Claims are re-checked against live state before anything
 |---|---|---|---|---|---|
 | C-1 | Firms that owe each other cancel their debts under encryption and move only the difference | README, site | E-001, E-012, E-013, E-015 to E-017 | verified on BSC testnet, with test money | 2026-12-24 |
 | C-2 | Nobody but the two parties can see whether a debt exists or matched | site, as a table of who can read what | E-001, E-009, E-012, E-017 | qualified: membership and timing are public, and calling fund a second time suggests a member was short | 2026-12-24 |
-| C-3 | Eleven rounds had settled on BSC testnet by 24 December 2026, all played by us or our scripts | README | E-024 | verified | 2026-12-24 |
+| C-3 | Twelve rounds had settled on BSC testnet by 24 December 2026, all played by us or our scripts | README | E-024, E-028 | verified | 2026-12-24 |
 | C-4 | Taking any one of ten rules out of the contract makes a test fail | README | E-027 | verified | 2026-12-24 |
 | C-5 | NettingHouse has no owner, no fee and no upgrade, and anyone can cancel a round that was not funded in time | README | the contract's source, E-014; `test_aRoundThatIsNotFundedRefundsEveryone` | verified | 2026-12-24 |
 | C-6 | Stablecoins need full prefunding; on CHIPS, $1 of funding supports about $26 of payments; Cycles nets for trading firms with trusted hardware and zero-knowledge proofs | README | the pages linked beside each | what those sources say, read that day | 2026-12-24 |
@@ -43,3 +43,4 @@ Proofs are append-only. Claims are re-checked against live state before anything
 | E-025 | 2026-12-24 | From a clean clone, `./scripts/ci.sh` passes: 41 contract tests pass and one, the fork test, is skipped. With each of the four rules of C-4 removed in turn, at least one test fails | `./scripts/ci.sh` |
 | E-026 | 2026-12-24 | axe finds no WCAG 2.2 A or AA violation on `/`, `/play`, `/try`, `/round` and a settled round on the public site. It covers only what a scanner can check | https://whittle-zeta.vercel.app |
 | E-027 | 2026-12-24 | Ten rules of NettingHouse, taken out one at a time on temporary copies: each time at least one test fails. The rules cover matching, the debt cap, who learns what, published totals, settling and paying out | `node scripts/break-rules.ts`, about a minute |
+| E-028 | 2026-12-24 | Practice desks no longer stall when the chain's quoted gas price jumps tenfold. With the quote forced to 1 gwei, the version before the fix stops at sealing, as round 14 did on the public site, and the fixed version plays a whole round on BSC testnet. The fixed app was served from a local build. Rounds 14 and 16 were left unfinished by these tests | `/try`; [round 15](evidence/round-15.json) |

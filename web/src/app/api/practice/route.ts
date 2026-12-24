@@ -2,7 +2,7 @@
 // PracticeTable enforces both onchain.
 import { BaseError, ContractFunctionRevertedError, createWalletClient, getAddress, http, isAddress, parseAbi, parseEventLogs, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { chain, network, PRACTICE, RPC_URL } from "../../../lib/chain.ts";
+import { chain, network, PRACTICE, practiceGasPrice, RPC_URL } from "../../../lib/chain.ts";
 
 export const maxDuration = 60;
 
@@ -43,12 +43,12 @@ export async function POST(request: Request) {
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
       const hash = await inTurn(async () => {
-        const [gas, price, nonce] = await Promise.all([
+        const [gas, gasPrice, nonce] = await Promise.all([
           chain.estimateContractGas(start),
-          chain.getGasPrice(),
+          practiceGasPrice(),
           chain.getTransactionCount({ address: account.address, blockTag: "pending" }),
         ]);
-        return wallet.writeContract({ ...start, nonce, type: "legacy", gas: (gas * 13n) / 10n, gasPrice: (price * 12n) / 10n });
+        return wallet.writeContract({ ...start, nonce, type: "legacy", gas: (gas * 13n) / 10n, gasPrice });
       });
       const receipt = await chain.waitForTransactionReceipt({ hash, timeout: 45_000 });
       const [started] = parseEventLogs({ abi, logs: receipt.logs, eventName: "PracticeStarted" });

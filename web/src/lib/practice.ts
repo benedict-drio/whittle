@@ -2,7 +2,7 @@
 // The keys are made here, stay here, and only ever hold test money.
 import { concatHex, createWalletClient, http, keccak256, numberToHex, type Abi, type Address, type EIP1193Provider, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
-import { chain, CUSDC, HOUSE, network, PRACTICE, RPC_URL } from "./chain.ts";
+import { chain, CUSDC, HOUSE, network, PRACTICE, practiceGasPrice, RPC_URL } from "./chain.ts";
 import { dollarAbi } from "./dollars.ts";
 import { call, isSet, type Round } from "./house.ts";
 import { DESKS, EXAMPLE_ROWS } from "./round.ts";
@@ -73,10 +73,11 @@ function practiceWallet({ accounts }: Table): Found {
       on: (event: string, listener: (accounts: Address[]) => void) => void (event === "accountsChanged" && (tell = listener)),
       removeListener: () => void (tell = undefined),
     } as unknown as EIP1193Provider,
+    gasPrice: practiceGasPrice,
     // Only the visitor's own desk starts with enough to net and settle. Whoever does it instead gets the money from there.
     refuel: async (to, wei) => {
       const from = accounts.find((a) => a.address !== to && a === accounts[HOME]) ?? accounts.find((a) => a.address !== to)!;
-      const hash = await clientFor(from).sendTransaction({ to, value: wei });
+      const hash = await clientFor(from).sendTransaction({ to, value: wei, type: "legacy", gasPrice: await practiceGasPrice() });
       await chain.waitForTransactionReceipt({ hash });
     },
   };
@@ -151,8 +152,8 @@ export const playStore = {
 };
 
 async function sendAs(account: PrivateKeyAccount, request: { address: Address; abi: Abi; functionName: string; args: readonly unknown[] }) {
-  const [price, gas] = await Promise.all([chain.getGasPrice(), chain.estimateContractGas({ ...request, account })]);
-  const hash = await clientFor(account).writeContract({ ...request, type: "legacy", gasPrice: (price * 12n) / 10n, gas: (gas * 13n) / 10n } as never);
+  const [gasPrice, gas] = await Promise.all([practiceGasPrice(), chain.estimateContractGas({ ...request, account })]);
+  const hash = await clientFor(account).writeContract({ ...request, type: "legacy", gasPrice, gas: (gas * 13n) / 10n } as never);
   const receipt = await chain.waitForTransactionReceipt({ hash, timeout: 120_000 });
   if (receipt.status !== "success") throw new Error("The transaction failed onchain");
 }
@@ -219,7 +220,7 @@ export const tryAgain = () => show({ stuck: false });
 async function sweep({ round, accounts }: Table) {
   if (!PRACTICE || taken.has(`Sweeping${round}`)) return;
   taken.add(`Sweeping${round}`);
-  const gasPrice = ((await chain.getGasPrice()) * 12n) / 10n;
+  const gasPrice = await practiceGasPrice();
   await Promise.allSettled(
     accounts.map(async (account) => {
       const [balance, gas] = await Promise.all([chain.getBalance({ address: account.address }), chain.estimateGas({ account, to: PRACTICE, value: 1n })]);
