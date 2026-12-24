@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
+import { HOUSE, PRACTICE } from "../lib/chain.ts";
 import { SealRow } from "./SealRow.tsx";
 import { DESKS, dollars, EXAMPLE, MAX_DEBT, parseAmount, plain, preview, type Said } from "../lib/round.ts";
 
@@ -225,9 +227,14 @@ export function Board() {
         )}
         {!outside && <SealRow key={row.join()} row={row} desk={me!} />}
         <p className="waiting">
-          <strong>Sealing into a round is not open yet.</strong> It opens when the contract is on testnet. Until then this is an example, and
-          nothing is recorded.
+          <strong>This is an example, and nothing is recorded.</strong>
+          {PRACTICE && HOUSE && " A practice round does the same with real transactions on testnet."}
         </p>
+        {PRACTICE && HOUSE && (
+          <Link className="quiet" href="/try">
+            Play a practice round
+          </Link>
+        )}
         {said !== EXAMPLE && (
           <button type="button" className="quiet" onClick={() => { setSaid(EXAMPLE); setTyping(null); setProblem(null); }}>
             Put the example back
