@@ -126,7 +126,7 @@ export function Seats({ round, stuck }: { round: Round; stuck: boolean }) {
           </label>
         ))}
       </fieldset>
-      <p>{hint(round)}</p>
+      <p>{hint(round, DESKS[seats!.findIndex((s) => s === account)])}</p>
       {stuck && (
         <p className="problem" role="alert">
           One of the other desks could not finish its step.{" "}
@@ -139,14 +139,17 @@ export function Seats({ round, stuck }: { round: Round; stuck: boolean }) {
   );
 }
 
-function hint({ phase }: Round): string {
+/** What to look at next, from the desk the visitor sits at. */
+function hint({ phase }: Round, desk?: string): string {
   switch (phase) {
     case "Open":
       return "Desk D is yours, and this page seals for the others. Desks D and E disagree about one debt: D says it owes $250, E says $200.";
     case "Netting":
       return "The contract is adding up numbers it cannot read.";
     case "Funding":
-      return "Sit at desk E to see the other side of your disagreement. Then sit at desk A, which cannot see that there was one.";
+      if (desk === "D") return "Sit at desk E to see the other side of any disagreement. Then sit at desk A, which cannot see that there was one.";
+      if (desk === "E") return "If desks D and E disagreed about a debt, both of them can see that. Now sit at desk A, which cannot.";
+      return `If desks D and E disagreed about a debt, nothing that desk ${desk} can read shows it. Sit at desk D or E to see.`;
     case "Settled":
       return "The round is over. Sit at any desk to see what it paid or received.";
     default:

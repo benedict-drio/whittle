@@ -47,7 +47,7 @@ Gas on Zama's deployed contracts, measured on a fork of BSC testnet: one row 1.4
 - The Zama SDK's encryption threads keep a Node process alive after `terminate()`. Scripts must exit explicitly.
 - One first encryption took 110 s instead of about 13, cause unknown. An app should do Zama's setup at page load and show progress.
 - A rehearsal takes about three minutes. About one is the netting step, probably because the local copy reads contract state from the public RPC as it goes. Not a measure of live speed.
-- bsc-testnet-rpc.publicnode.com limits log queries to 10,000 blocks. bsc-testnet.drpc.org failed 12 of 60 requests.
+- bsc-testnet-rpc.publicnode.com limits log queries to 10,000 blocks, and answered "pruned history unavailable" for events about three hours old (2026-12-24). Right after a transaction it can know the new state a few seconds before it lists the event. bsc-testnet.drpc.org failed 12 of 60 requests.
 - anvil charges 1 gwei by default. BSC testnet's price was 0.1 gwei.
 - Rabby reports an unknown network as error -32603 with the reason only in the message, not as the usual 4902. The app checks both.
 - Rabby cannot simulate transactions on BSC testnet. It shows "Simulation Not Supported" and the raw data, and signing still works.

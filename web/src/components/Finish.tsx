@@ -2,7 +2,7 @@
 
 import { encodeFunctionData, parseAbi } from "viem";
 import { HOUSE, MULTICALL } from "../lib/chain.ts";
-import { call, houseAbi, isSet, MIN_MEMBERS, readRound, SETTLE_GRACE, type Desk, type Round } from "../lib/house.ts";
+import { call, houseAbi, isSet, MIN_MEMBERS, readRound, SETTLE_GRACE, unpaid, type Round } from "../lib/house.ts";
 import { asking, largest, send, Told } from "../lib/wallet.ts";
 import { Action } from "./Action.tsx";
 import { useWallet } from "./Wallet.tsx";
@@ -14,10 +14,6 @@ const multicall = parseAbi([
   "function aggregate3(Call[] calls) payable returns (Result[])",
 ]);
 type Say = (now: string) => void;
-
-/** Who still has money coming. A desk whose payment never arrived has nothing to get back. */
-export const unpaid = (round: Round): Desk[] =>
-  round.desks.filter((d) => !d.released && isSet(round.phase === "Settled" ? d.toReceive : d.deposited));
 
 /** Pays out every desk that is still waiting, as many in one transaction as fit. */
 async function payOut(id: bigint, say: Say) {

@@ -67,6 +67,11 @@ export type Round = {
 
 /** An encrypted value the contract has not written yet. */
 export const isSet = (handle: Hex) => handle !== zeroHash;
+/** Who still has money coming. A desk whose payment never arrived has nothing to get back. */
+export const unpaid = (round: Round): Desk[] =>
+  round.desks.filter((d) => !d.released && isSet(round.phase === "Settled" ? d.toReceive : d.deposited));
+/** Settled or cancelled, with all the money sent on. */
+export const isOver = (round: Round) => (round.phase === "Settled" || round.phase === "Cancelled") && unpaid(round).length === 0;
 export const call = (functionName: string, ...args: readonly unknown[]) => ({ address: HOUSE!, abi: houseAbi, functionName, args });
 
 export async function readRound(id: bigint): Promise<Round | null> {

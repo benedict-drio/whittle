@@ -12,6 +12,10 @@
     "0xFF9b435d859f8A34274CC3DF21936bc40C6617D5",
     "0xb87Df80132f5F833e0C75120A57029570739cB06"
   ],
+  "totals": {
+    "owed": "4650",
+    "moved": "800"
+  },
   "events": [
     {
       "event": "RoundOpened",

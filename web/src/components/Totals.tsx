@@ -6,9 +6,10 @@ import { dollars } from "../lib/round.ts";
 import { Billet } from "./Billet.tsx";
 
 /** The two totals a settled round agreed to publish. Anyone can read them, so no wallet is needed. */
-export function Totals({ gross, moved }: { gross: Hex; moved: Hex }) {
-  const [totals, setTotals] = useState<bigint[] | "failed">();
+export function Totals({ gross, moved, saved }: { gross: Hex; moved: Hex; saved?: readonly bigint[] }) {
+  const [totals, setTotals] = useState<readonly bigint[] | "failed" | undefined>(saved);
   useEffect(() => {
+    if (saved) return;
     let here = true;
     import("../lib/zama.ts")
       .then((zama) => zama.readPublished([gross, moved]))
@@ -18,12 +19,12 @@ export function Totals({ gross, moved }: { gross: Hex; moved: Hex }) {
         if (here) setTotals("failed");
       });
     return () => void (here = false);
-  }, [gross, moved]);
+  }, [gross, moved, saved]);
   return (
     <div className="totals" role="status">
       {totals === undefined && <p>Reading the totals this round agreed to publish…</p>}
       {totals === "failed" && <p>Zama’s service did not answer, so the totals cannot be shown. Reload to try again.</p>}
-      {Array.isArray(totals) && (
+      {typeof totals === "object" && (
         <>
           <div>
             <p className="shrink">

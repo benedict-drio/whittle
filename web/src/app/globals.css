@@ -184,7 +184,7 @@ input.key[aria-invalid] { outline: 3px dashed #ffb39b; outline-offset: 3px; }
 main :is(p, li) a:not(.go) { color: inherit; font-weight: 600; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 main :is(p, li) a:not(.go):hover { text-decoration-thickness: 2px; }
 /* Real rounds */
-.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; margin-top: 1.75rem; max-width: 44rem; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.75rem; margin-top: 1.75rem; max-width: 44rem; }
 form.stack { margin-top: 0; }
 .stack .go { justify-self: start; border: 0; cursor: pointer; margin: 0; }
 .go img { margin-right: 0.75rem; border-radius: 6px; }
@@ -221,10 +221,11 @@ form.stack { margin-top: 0; }
 .ledger h2 { font-size: 1.25rem; letter-spacing: -0.015em; }
 .ledger .sheet { margin-top: 0.875rem; }
 .ledger .sheet :is(th, td) { padding-block: 0.75rem; }
-.ledger .sheet :is(th, td):first-child { width: auto; font-weight: 500; }
+.ledger .sheet :is(th, td):first-child { width: auto; font-weight: 500; white-space: nowrap; }
 .ledger td { text-align: right; font-weight: 700; padding-right: clamp(1rem, 2vw, 1.5rem) !important; }
 .ledger small { display: block; font-size: 0.9375rem; font-weight: 500; color: #7c1f00; }
-.ledger .fine { margin-top: 1.25rem; }
+.ledger .sheet + p { margin-top: 1.25rem; }
+.ledger .fine { margin-top: 0.5rem; }
 .sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
 .sides > .ledger { margin-top: 0; }
 .totals:has(.billet) { display: grid; gap: 1rem; align-items: start; }
@@ -241,6 +242,16 @@ form.stack { margin-top: 0; }
 .reading[data-own="pays"] { background: linear-gradient(160deg, #cf4316, var(--pay) 55%); box-shadow: inset 1px 1.5px 0 #ffffff59, 0 2px 0 #7c1f00; }
 .reading[data-own="unread"] { color: var(--ink); background: var(--bone); box-shadow: inset 1px 1.5px 0 #fff, 0 2px 0 var(--bone-side); }
 .round section > .fine { margin-top: 0.5rem; }
+.trail { border-top: 1px solid var(--line); padding-top: 1.75rem; }
+.trail h2 { font-size: 1.25rem; letter-spacing: -0.015em; }
+.trail h2 + p { margin-top: 0.5rem; }
+.trail dl { margin-top: 0.875rem; }
+.trail dl div { display: grid; grid-template-columns: minmax(6.5rem, 11rem) minmax(0, 1fr); gap: 0 1rem; align-items: baseline; border-top: 1px solid var(--line); }
+.trail dt { font-weight: 700; padding-block: 0.625rem; }
+.trail dd { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.trail dd a { min-width: 4.25rem; min-height: 44px; display: inline-flex; align-items: center; color: inherit; font-weight: 600; text-underline-offset: 0.3em; }
+.trail dd a:hover { text-decoration-thickness: 2px; }
+@media (max-width: 599px) { .trail dl div { grid-template-columns: minmax(0, 1fr); } .trail dt { padding-bottom: 0; } }
 .round .members + .fine { margin-top: 0; padding-top: 0.875rem; border-top: 1px solid var(--line); }
 /* One line for each desk, under column names that stay in view. Narrow screens put the desk above its two amounts. */
 .rows { container-type: inline-size; margin-top: 0.25rem; }

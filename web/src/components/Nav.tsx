@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PRACTICE } from "../lib/chain.ts";
+import { CODE } from "../lib/links.ts";
 import { Mark } from "./Mark.tsx";
-
-export const CODE = "https://github.com/benedict-drio/whittle";
 
 // A real round, once visitors can play one. Until then, the example that runs in the page.
 const round = PRACTICE ? "/try" : "/play";

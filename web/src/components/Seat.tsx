@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EXPLORER, HOUSE } from "../lib/chain.ts";
+import { EXPLORER, HOUSE, PRACTICE } from "../lib/chain.ts";
 import { dollars, EXAMPLE_ROWS } from "../lib/round.ts";
-import { isSet, readRound, type Desk, type Round } from "../lib/house.ts";
-import { Finish, unpaid } from "./Finish.tsx";
+import { isOver, isSet, readRound, unpaid, type Desk, type Round } from "../lib/house.ts";
+import type { Saved } from "../lib/saved.ts";
+import { Finish } from "./Finish.tsx";
 import { Position, type Result } from "./Position.tsx";
 import { Seats, useOthers } from "./Practice.tsx";
 import { Row } from "./Row.tsx";
 import { Totals } from "./Totals.tsx";
+import { Transactions } from "./Transactions.tsx";
 import { useNames, useWallet, WalletPanel } from "./Wallet.tsx";
 import { timeLeft, when } from "./when.ts";
 
@@ -73,10 +75,11 @@ function Reading({ own, result, over }: { own: boolean; result?: Result; over: b
   );
 }
 
-export function Seat({ id }: { id: string }) {
-  const { account, seats } = useWallet();
+/** `first` is the round as the server read it, and `saved` is what was kept from when it settled. */
+export function Seat({ id, first, saved }: { id: string; first?: Round; saved?: Saved }) {
+  const { account, seats, found } = useWallet();
   const name = useNames();
-  const [round, setRound] = useState<Round | null>();
+  const [round, setRound] = useState<Round | null | undefined>(first);
   const [lost, setLost] = useState(false);
   const [result, setResult] = useState<Result>();
   const status = useRef<HTMLParagraphElement>(null);
@@ -116,6 +119,7 @@ export function Seat({ id }: { id: string }) {
   const me = desks.find((d) => d.address === account);
   const done = STEPS.findIndex(([, p]) => p === phase);
   const busy = me && doing.get(me.address);
+  const over = isOver(round);
   const netted = phase === "Funding" || phase === "Settled";
   return (
     <div className="stack round">
@@ -130,14 +134,14 @@ export function Seat({ id }: { id: string }) {
       <p className="lede" role="status" ref={status} tabIndex={-1}>
         {story(round, name)}
       </p>
-      {phase === "Settled" && isSet(round.gross) && <Totals gross={round.gross} moved={round.moved} />}
+      {phase === "Settled" && isSet(round.gross) && <Totals gross={round.gross} moved={round.moved} saved={saved?.totals} />}
       <div className="stack doing-now">
         {lost && (
           <p className="problem" role="status">
             The network is not answering. Still trying.
           </p>
         )}
-        {seats ? <Seats round={round} stuck={stuck} /> : <WalletPanel />}
+        {seats ? <Seats round={round} stuck={stuck} /> : (!over || account || found.length > 0) && <WalletPanel />}
         {account && !me && !seats && <p>This wallet has no desk in the round. This page shows everything an outsider can see.</p>}
         {/* What moves the round on comes first; it is only there when a step is ready. */}
         {account && <Finish round={round} refresh={refresh} />}
@@ -146,7 +150,7 @@ export function Seat({ id }: { id: string }) {
           <Row key={account} start={seats && EXAMPLE_ROWS[desks.indexOf(me)]} id={round.id} house={HOUSE} me={me.address} others={desks.filter((d) => d !== me).map((d) => d.address)} again={me.isSealed} done={refresh} />
         )}
         {me?.isSealed && netted && !busy && <Position key={account} round={round} me={me} refresh={refresh} told={setResult} />}
-        {(phase === "Settled" || phase === "Cancelled") && unpaid(round).length === 0 && (
+        {over && (seats || !PRACTICE) && (
           <p>
             <Link href={seats ? "/try" : "/round"}>{seats ? "Play another round" : "Open another round"}</Link>
             {seats && (
@@ -157,6 +161,19 @@ export function Seat({ id }: { id: string }) {
             .
           </p>
         )}
+        {over && !seats && PRACTICE && (
+          <section className="step">
+            <h2>Play a round yourself</h2>
+            <p>Five desks and real transactions, with test money. It takes about three minutes, and you need no wallet.</p>
+            <Link className="go" href="/try">
+              Play a practice round
+            </Link>
+            <p>
+              Or <Link href="/round">open a round with your own wallet</Link>.
+            </p>
+          </section>
+        )}
+        {over && <Transactions id={round.id} paidOut={desks.filter((d) => d.released).length} saved={saved?.trail} />}
       </div>
       <section>
         <h2 id="desks">Desks</h2>
@@ -174,7 +191,7 @@ export function Seat({ id }: { id: string }) {
           ))}
         </ul>
         <p className="fine">
-          <a href={`${EXPLORER}/address/${HOUSE}`}>See every transaction on BscScan</a>
+          <a href={`${EXPLORER}/address/${HOUSE}`}>See the contract on BscScan</a>
         </p>
       </section>
     </div>

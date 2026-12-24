@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Red_Hat_Display, Red_Hat_Text, Stack_Sans_Notch } from "next/font/google";
 import Link from "next/link";
 import { Mark } from "../components/Mark.tsx";
-import { CODE, Nav } from "../components/Nav.tsx";
+import { Nav } from "../components/Nav.tsx";
+import { CODE } from "../lib/links.ts";
 import { agreedDebts, EXAMPLE } from "../lib/round.ts";
 import "./globals.css";
 

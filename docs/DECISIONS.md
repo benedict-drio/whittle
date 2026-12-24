@@ -70,3 +70,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 ## D-014 · A settled round is shown as the block, with equal layers · 2026-12-24 · accepted
 **Context:** on the landing page the block has one layer for each debt. In a real round the size of each debt is hidden.
 **Decision:** a round that published its totals gets the same block, cut to scale, with equal layers and a sentence saying why.
+
+## D-015 · The site carries the records of settled rounds · 2026-12-24 · accepted
+**Context:** a visitor should be able to open every transaction of a round from its page. The public node we use drops events after a few hours and searches 10,000 blocks at a time, so an old round cannot be looked up from the browser.
+**Decision:** the page of a round we saved shows the totals and transactions in `docs/evidence`, copied into the app by `scripts/saved-rounds.ts`. A recent round is looked up live. Any other gets a link to the contract. Whether a round settled is always read from the chain.
+**Consequences:** the checks fail when the copy and the evidence differ. A finished round is also sent as text, so it can be read without JavaScript.

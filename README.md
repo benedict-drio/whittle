@@ -19,7 +19,7 @@ It runs on BNB Smart Chain testnet, with test money. The contracts have not been
 | | Takes | You need |
 |---|---|---|
 | **[Play a whole round](https://whittle-zeta.vercel.app/try)** on BSC testnet. Sit at desk D, then at E, then at A, and compare what each one can read | about 3 minutes | nothing, not even a wallet |
-| **[See a settled round](https://whittle-zeta.vercel.app/round/6)**: six desks, $5,900 owed, $1,050 moved. [Every transaction](docs/evidence/round-6.json) | 1 minute | nothing |
+| **[See a settled round](https://whittle-zeta.vercel.app/round/6)**: six desks, $5,900 owed, $1,050 moved, with a link to each of its transactions. [The same as JSON](docs/evidence/round-6.json) | 1 minute | nothing |
 | **[Read the contract](contracts/src/NettingHouse.sol)**: the whole of the netting is one file | 10 minutes | nothing |
 | **[Open your own round](https://whittle-zeta.vercel.app/round)** with two or more other addresses | as long as they take | a wallet and a little test BNB. Tested with Rabby |
 
@@ -28,9 +28,11 @@ It runs on BNB Smart Chain testnet, with test money. The contracts have not been
 ### Use case
 > *Does confidentiality unlock something that wasn't possible before? Would the application break if the data were public?*
 
-Yes to both. A debt counts only if both desks sealed the same amount. If the first desk's amount were public, the second could copy it, and agreement would prove nothing. Public debts would also show every rival who a desk trades with, and for how much.
+Yes to both. If the data were public, every rival could read who owes whom, and how much. Encryption also keeps the check honest: a debt counts only if both desks sealed the same amount, and neither can copy what the other wrote.
 
-What it unlocks is netting where the contract that does the sums and moves the money cannot read either.
+What it unlocks is netting in the open. The contract is public and has no owner, any address can open a round, and still nobody outside a debt sees its amount, not even the contract.
+
+**Why not use Cycles?** [Cycles Prime](https://cycles.money/prime) already clears debts privately between trading firms that request access, with trusted hardware and zero-knowledge proofs. It cuts the debts down before final settlement, and what is left is paid elsewhere. In Whittle, the contract that nets the debts also moves the money, so what desks pay in is either paid out or returned. The price of that is that desks pay in first, which Cycles does not ask for.
 
 ### Confidentiality design
 > *What stays encrypted, and who can decrypt it?*
@@ -53,7 +55,7 @@ What can still be worked out is under [Known limits](#known-limits).
 ### Functionality
 > *Does it work end-to-end on BNB Smart Chain testnet?*
 
-Yes, with Zama's live service. By 24 December 2026, thirteen rounds had settled there, all of them played by us or our scripts. In the ones we checked desk by desk, every balance changed exactly as plain netting says.
+Yes, with Zama's live service. By 24 December 2026, sixteen rounds had settled there, all of them played by us or our scripts. In the ones we checked desk by desk, every balance changed exactly as plain netting says.
 
 | Contract | Address on BSC testnet | Source |
 |---|---|---|
@@ -113,15 +115,12 @@ node scripts/break-rules.ts
 3. **Fund.** Each desk reads what it pays or receives before it is asked for any money. Desks that owe pay in, and the rest make the same call for nothing.
 4. **Settle.** Did everyone pay in full? If yes, each desk is paid what it is due. If not by the deadline, everyone is refunded.
 
-## How it compares
-In Whittle, one public contract both nets the debts and moves the money, without being able to read a single amount. We run no server that sees them.
-
-Private netting itself is not a new idea. [Cycles](https://cycles.money/prime) offers it to trading firms by invitation, with trusted hardware and zero-knowledge proofs, and what is left over can be settled off its platform.
-
 ## Known limits
 - One desk can stall a round by not paying. The others get their money back, but lose the time.
 - Paying in a second time suggests to onlookers that a desk was short the first time.
 - All the other desks together can work out one desk's position, because they are its counterparties.
+- If a round publishes its two totals, all but two of its desks together can also work out how much those two owe each other.
+- Turning ordinary dollars into confidential ones shows the amount. A desk that converted only what it owes would give its result away, so the app gives every desk the same $1,000,000 in test dollars. With real money, a desk would need a confidential balance before the round.
 - Two desks can agree on a debt that never existed. That moves money only between the two of them.
 - The encrypted sums and the decryption are done by Zama's network. Desks rely on it to follow the permissions the contract sets. Its key nodes [run in secure hardware by default](https://docs.zama.org/protocol/protocol/overview/kms).
 

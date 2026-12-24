@@ -25,13 +25,15 @@ The example round: five desks owe each other $4,650, and only $800 has to move.
 
 - One desk that does not pay cancels the round. Everyone gets their money back, but loses the time.
 - All the other desks together can work out one desk's position.
+- If a round publishes its two totals, all but two of its desks together can also work out how much those two owe each other.
+- Turning ordinary dollars into confidential ones shows the amount, so the app gives every desk the same $1,000,000 in test dollars.
 - Paying in a second time suggests that a desk was short the first time.
 - Decryption relies on Zama's network to follow the permissions the contract sets.
 
 ## Try it
 
 - [Play a whole round](https://whittle-zeta.vercel.app/try): real transactions on BSC testnet, no wallet needed, about three minutes. Needs JavaScript
-- [A settled round of six desks](https://whittle-zeta.vercel.app/round/6): $5,900 owed, $1,050 moved. Needs JavaScript
+- [A settled round of six desks](https://whittle-zeta.vercel.app/round/6): $5,900 owed, $1,050 moved, with a link to each transaction
 - [The same round's transactions](https://raw.githubusercontent.com/benedict-drio/whittle/main/docs/evidence/round-6.json): JSON
 
 ## Read more

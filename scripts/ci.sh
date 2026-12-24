@@ -10,8 +10,11 @@ forge test
 cd ../e2e
 pnpm install --frozen-lockfile
 pnpm check
-cd ../web
+cd ..
+node scripts/saved-rounds.ts --check
+cd web
 pnpm install --frozen-lockfile
 pnpm check
 pnpm build
+node check-links.ts
 echo "All checks passed."
