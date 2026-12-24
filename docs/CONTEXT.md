@@ -72,3 +72,4 @@ Gas on Zama's deployed contracts, measured on a fork of BSC testnet: one row 1.4
 - Zama's public key is a 4.6 MB download that a weak connection can cut off. The SDK reports it as `ENCRYPTION_FAILED` and not retryable, but trying again works.
 - Rabby on the public site, measured in rounds 5 and 6: open 9 s, seal 22 to 44 s (Zama's library loads first), net 10 to 14 s, read a result 18 to 22 s, fund 15 to 18 s, settle and pay out 23 to 28 s. The two rounds cost the wallet 0.0033 BNB together. Netting six desks takes two confirmations, settling them three.
 - If the encryption worker's script (4.9 MB) fails to load, the SDK encrypts on the page's own thread instead and warns "Encrypt offload unavailable". Seen on a connection that cuts off large downloads; sealing still worked.
+- Reading a value takes about 11 s on testnet and no time on the local chain, so the local chain hides faults that show only while the app waits. Watch every waiting state on testnet too.

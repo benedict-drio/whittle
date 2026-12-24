@@ -94,6 +94,8 @@ export function Position({ round, me, refresh, told }: Props) {
   };
   const open = phase === "Funding" && round.now <= round.fundBy;
   const missing = mine && !mine.paidIn ? mine.pays - mine.balance : 0n;
+  // Between paying and reading the answer, what was read before the payment says nothing about it.
+  const checking = me.hasFunded && mine !== undefined && mine.paidIn === undefined;
   const left = round.desks.filter((d) => !d.isSealed);
 
   async function fund(say: Say) {
@@ -164,7 +166,9 @@ export function Position({ round, me, refresh, told }: Props) {
         <section className="step">
           <h2>{me.hasFunded ? "Your payment" : "Fund the round"}</h2>
           {me.hasFunded ? (
-            mine ? (
+            checking ? (
+              <p>You have funded. Now reading whether the payment arrived in full.</p>
+            ) : mine ? (
               <p className="problem">Your payment did not arrive in full, because your balance was too small. Fund again before {when(round.fundBy)}, or the round will be cancelled.</p>
             ) : (
               <p>You have funded. Read your result to check that it arrived in full: a payment that is too large for your balance moves nothing, and does not fail.</p>
@@ -175,7 +179,7 @@ export function Position({ round, me, refresh, told }: Props) {
               late, the round is cancelled for everyone.
             </p>
           )}
-          {mine && (
+          {mine && !checking && (
             <p>
               Your test dollars: <strong>{dollars(mine.balance)}</strong>
             </p>
@@ -199,7 +203,7 @@ export function Position({ round, me, refresh, told }: Props) {
               </Action>
             </>
           )}
-          {(mine ? mine.balance > 0n && missing <= 0n : !me.hasFunded) && <Action work={fund}>{me.hasFunded ? "Fund again" : "Fund the round"}</Action>}
+          {(mine ? mine.balance > 0n && missing <= 0n : !me.hasFunded) && <Action work={checking ? read : fund}>{checking ? "Check my payment" : me.hasFunded ? "Fund again" : "Fund the round"}</Action>}
         </section>
       )}
       {phase === "Funding" && mine?.paidIn && (
