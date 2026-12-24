@@ -55,7 +55,7 @@ What can still be worked out is under [Known limits](#known-limits).
 ### Functionality
 > *Does it work end-to-end on BNB Smart Chain testnet?*
 
-Yes, with Zama's live service. By 24 December 2026, sixteen rounds had settled there, all of them played by us or our scripts. In the ones we checked desk by desk, every balance changed exactly as plain netting says.
+Yes, with Zama's live service. By 24 December 2026, seventeen rounds had settled there, all of them played by us or our scripts. In the ones we checked desk by desk, every balance changed exactly as plain netting says.
 
 | Contract | Address on BSC testnet | Source |
 |---|---|---|
