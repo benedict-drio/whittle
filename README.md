@@ -32,7 +32,7 @@ Who the members are, when they act, and whether the round settled. Rounds with f
 
 `/try` is a whole round for a visitor with no wallet. One click opens a real round for five desks whose keys stay in the browser. You play desk D, the page plays the others, and you can sit at any desk to see what it can read. `PracticeTable.sol` lends the desks their gas and test dollars, with a daily limit.
 
-`/round` opens a real round from a browser wallet. `/round/<number>` takes it to the end: seal your row, net the round, read what you pay or receive, fund, and settle or cancel. [Round 4](docs/evidence/round-4.json) was played this way on the public site, with Zama's live service. Rounds with Rabby were tested on a local chain that runs a readable copy of Zama's contracts.
+`/round` opens a real round from a browser wallet. `/round/<number>` takes it to the end: seal your row, net the round, read what you pay or receive, fund, and settle or cancel. Two rounds were played this way on the public site with the Rabby extension as one desk and a script as the others: [round 5](docs/evidence/round-5.json) with five desks and [round 6](docs/evidence/round-6.json) with six. Both settled on BSC testnet with Zama's live service.
 
 ```sh
 cd web

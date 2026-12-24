@@ -4,8 +4,8 @@ Proofs are append-only. Claims are re-checked against live state before anything
 ## Claims
 | # | Claim | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
-| C-1 | Firms that owe each other cancel their debts under encryption and move only the difference | README, site | E-001, E-012, E-013, E-015 | verified on BSC testnet, with test money | 2026-12-24 |
-| C-2 | Nobody but the two parties can see whether a debt exists or matched | site, as a table of who can read what | E-001, E-009, E-012 | qualified: membership and timing are public, and calling fund a second time suggests a member was short | 2026-12-24 |
+| C-1 | Firms that owe each other cancel their debts under encryption and move only the difference | README, site | E-001, E-012, E-013, E-015 to E-017 | verified on BSC testnet, with test money | 2026-12-24 |
+| C-2 | Nobody but the two parties can see whether a debt exists or matched | site, as a table of who can read what | E-001, E-009, E-012, E-017 | qualified: membership and timing are public, and calling fund a second time suggests a member was short | 2026-12-24 |
 
 ## Proofs
 | # | Date | Shows | Proof |
@@ -25,3 +25,5 @@ Proofs are append-only. Claims are re-checked against live state before anything
 | E-013 | 2026-12-24 | In the app, a visitor with no wallet plays a whole round on BSC testnet with live encryption and decryption. All 26 checks pass, among them: desk E sees the debt that did not match and desk A does not, the page shows the two published totals, and unused gas money goes back. The app was served from a local build | `/try`; [round 3](evidence/round-3.json) |
 | E-014 | 2026-12-24 | The source of both deployed contracts matches this repository exactly | Sourcify, chain 97: [NettingHouse](https://repo.sourcify.dev/97/0xB179A6bb554E99CcD00d65779de032AF7F76AeeC), [PracticeTable](https://repo.sourcify.dev/97/0x3D84833a0Ad4cF21F0796D15af3abBB7f5241275) |
 | E-015 | 2026-12-24 | On the public site, a visitor with no wallet plays a whole round on BSC testnet, from one click to $4,650 owed and $800 moved. The checks of E-013 pass again, and the key that starts practice rounds appears in none of the 97 responses the site sent | https://whittle-zeta.vercel.app/try; [round 4](evidence/round-4.json) |
+| E-016 | 2026-12-24 | On the public site, with the Rabby extension (0.94.21) as one of five desks and a script as the other four, a round goes from opening to settlement on BSC testnet with live encryption and decryption. The wallet starts with no test dollars and gets them in the app. It reads that it pays $150 and which debt did not match, the page shows $4,650 owed and $800 moved, and the other four balances change exactly as plain netting says | `/round`; [round 5](evidence/round-5.json) |
+| E-017 | 2026-12-24 | The same with six desks: $5,900 owed, $1,050 moved. The wallet reads that it receives $250, and the other five balances change exactly as plain netting says. One debt was sealed with two different amounts: both of its desks can read that it did not match, and the other four are refused | `/round`; [round 6](evidence/round-6.json) |
