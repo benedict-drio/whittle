@@ -1,0 +1,116 @@
+{
+  "chainId": 97,
+  "house": "0xB179A6bb554E99CcD00d65779de032AF7F76AeeC",
+  "roundId": "23",
+  "openedAt": "2026-12-24T07:26:28.000Z",
+  "endedAt": "2026-12-24T07:29:32.000Z",
+  "openedBy": "0x3D84833a0Ad4cF21F0796D15af3abBB7f5241275",
+  "desks": [
+    "0x4cA1737C63752d14a40De0eeD491d9019F616cfb",
+    "0x62c0387bfCCb7BDFD13e067Dd7f429fAE0d891ac",
+    "0xd5172289E51747BD92d3Dd879581aE6a11609e9c",
+    "0xa92C791ddB5c33402530299EEAA47fb3C2493940",
+    "0x56B25519b25Cb75f6B14F6403B223e8489b5e5a9"
+  ],
+  "totals": {
+    "owed": "4650",
+    "moved": "800"
+  },
+  "events": [
+    {
+      "event": "RoundOpened",
+      "transaction": "0x474dc0f1047aaac5db89b65bd755b8f71ae9c6c87914c59de9850a18ab4a0eb1"
+    },
+    {
+      "event": "RowSealed",
+      "desk": "0x56B25519b25Cb75f6B14F6403B223e8489b5e5a9",
+      "transaction": "0xee790d94b0cc05089f518235c9d35e224ff162c22f496ea0d005e1ccaa12db5e"
+    },
+    {
+      "event": "RowSealed",
+      "desk": "0xd5172289E51747BD92d3Dd879581aE6a11609e9c",
+      "transaction": "0xa89fd04574f212064e29096ce1183a18651192e84e82240d1f41ba3a1dc36e5a"
+    },
+    {
+      "event": "RowSealed",
+      "desk": "0x4cA1737C63752d14a40De0eeD491d9019F616cfb",
+      "transaction": "0x1aa54750e85aa4910d68c4a73aec7dfc61b78e9e7cc75a6e5e813d3c93874144"
+    },
+    {
+      "event": "RowSealed",
+      "desk": "0x62c0387bfCCb7BDFD13e067Dd7f429fAE0d891ac",
+      "transaction": "0x636f34f93461035373154bf1bddb742350ed6b476134f9e2ba17f49c014ac0bb"
+    },
+    {
+      "event": "RowSealed",
+      "desk": "0xa92C791ddB5c33402530299EEAA47fb3C2493940",
+      "transaction": "0x0284cb4ca8bd97d9f2dc8392951a649e237100e8a643efcbaa9a278b503fe013"
+    },
+    {
+      "event": "NettingStarted",
+      "transaction": "0x9776b7e5d853109bf85b933e1cc99f40cb68ec06a3da7d602767b350324c7605"
+    },
+    {
+      "event": "FundingStarted",
+      "transaction": "0x9776b7e5d853109bf85b933e1cc99f40cb68ec06a3da7d602767b350324c7605"
+    },
+    {
+      "event": "Funded",
+      "desk": "0x56B25519b25Cb75f6B14F6403B223e8489b5e5a9",
+      "transaction": "0x61f918e55cac5f8801598cc0c9f66422bcdb0b0b04e44a73628e372b1d7bd7b2"
+    },
+    {
+      "event": "Funded",
+      "desk": "0xd5172289E51747BD92d3Dd879581aE6a11609e9c",
+      "transaction": "0x5f97459e37c2856b4eda325baa3c19d934462b646861ef0e6ca09dd53f37cc7c"
+    },
+    {
+      "event": "Funded",
+      "desk": "0x4cA1737C63752d14a40De0eeD491d9019F616cfb",
+      "transaction": "0x67ebba94c88e24b7b52c60460a5e9095bb97ef9844313ac406bdd410e20cc9bb"
+    },
+    {
+      "event": "Funded",
+      "desk": "0x62c0387bfCCb7BDFD13e067Dd7f429fAE0d891ac",
+      "transaction": "0xb20065540b211823d3aad6a9168d97d1c9ea5e0c90678d54c2151130f6ddb6e8"
+    },
+    {
+      "event": "Funded",
+      "desk": "0xa92C791ddB5c33402530299EEAA47fb3C2493940",
+      "transaction": "0xbaeb1e463c5e7bde9b81463b6779c5a5ef885ce1fe8050b1f7a5d49948f359b3"
+    },
+    {
+      "event": "OutcomeRequested",
+      "transaction": "0xef0cd045ee2b93b7fc73c6f637d7766725f47c3bfdafba7d111bacdc606e1e74"
+    },
+    {
+      "event": "RoundSettled",
+      "transaction": "0x086c1799519743cbe5e7a0ff5487d9b9ffc8b3c704c05be6835e6a714bbbf1d4"
+    },
+    {
+      "event": "Released",
+      "desk": "0x4cA1737C63752d14a40De0eeD491d9019F616cfb",
+      "transaction": "0x7048e1d13ecdb64ed015eb033226a638b667e8226ea0b8a9eaf4e04e25b502d4"
+    },
+    {
+      "event": "Released",
+      "desk": "0x62c0387bfCCb7BDFD13e067Dd7f429fAE0d891ac",
+      "transaction": "0x7048e1d13ecdb64ed015eb033226a638b667e8226ea0b8a9eaf4e04e25b502d4"
+    },
+    {
+      "event": "Released",
+      "desk": "0xd5172289E51747BD92d3Dd879581aE6a11609e9c",
+      "transaction": "0x7048e1d13ecdb64ed015eb033226a638b667e8226ea0b8a9eaf4e04e25b502d4"
+    },
+    {
+      "event": "Released",
+      "desk": "0xa92C791ddB5c33402530299EEAA47fb3C2493940",
+      "transaction": "0x7048e1d13ecdb64ed015eb033226a638b667e8226ea0b8a9eaf4e04e25b502d4"
+    },
+    {
+      "event": "Released",
+      "desk": "0x56B25519b25Cb75f6B14F6403B223e8489b5e5a9",
+      "transaction": "0x7048e1d13ecdb64ed015eb033226a638b667e8226ea0b8a9eaf4e04e25b502d4"
+    }
+  ]
+}
