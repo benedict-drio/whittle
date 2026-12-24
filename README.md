@@ -11,7 +11,7 @@ Live on BNB Smart Chain testnet, using the Zama Protocol. Test money only, and t
 
 **A settled round:** five desks owed each other $4,650 and moved $800. Every balance changed exactly as plain netting says. [Every transaction](docs/evidence/round-2.json).
 
-**Try the example round:** https://whittle-zeta.vercel.app/play
+**Play a whole round, no wallet needed:** https://whittle-zeta.vercel.app/try. It takes two to three minutes.
 
 ## How a round works
 1. **Seal.** Every member encrypts what it owes, and is owed by, every other member. Zeros are sealed too, so a row does not show who trades with whom.
@@ -32,7 +32,7 @@ Who the members are, when they act, and whether the round settled. Rounds with f
 
 `/try` is a whole round for a visitor with no wallet. One click opens a real round for five desks whose keys stay in the browser. You play desk D, the page plays the others, and you can sit at any desk to see what it can read. `PracticeTable.sol` lends the desks their gas and test dollars, with a daily limit.
 
-`/round` opens a real round from a browser wallet. `/round/<number>` takes it to the end: seal your row, net the round, read what you pay or receive, fund, and settle or cancel. A visitor's whole round has been played on BSC testnet with Zama's live service ([round 3](docs/evidence/round-3.json)). Rounds with Rabby were tested on a local chain that runs a readable copy of Zama's contracts. The public site does not use the deployed contracts yet.
+`/round` opens a real round from a browser wallet. `/round/<number>` takes it to the end: seal your row, net the round, read what you pay or receive, fund, and settle or cancel. [Round 4](docs/evidence/round-4.json) was played this way on the public site, with Zama's live service. Rounds with Rabby were tested on a local chain that runs a readable copy of Zama's contracts.
 
 ```sh
 cd web
