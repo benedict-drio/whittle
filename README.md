@@ -2,6 +2,8 @@
 
 **Firms that owe each other cancel their debts under encryption and move only the difference.**
 
+An entry for the BNB Privacy Hackathon, in Zama's track, Confidential Onchain Finance. Live on BNB Smart Chain testnet: [app](https://whittle-zeta.vercel.app) · [practice round, no wallet needed](https://whittle-zeta.vercel.app/try) · [contract](contracts/src/NettingHouse.sol) · [proof of each claim](docs/EVIDENCE.md)
+
 [![Owe $4,650. Move $800. A block of six coloured layers, one for each debt, carved down to a narrow waist.](web/src/app/opengraph-image.png)](https://whittle-zeta.vercel.app)
 
 At the end of a day, a trading desk can owe several others and be owed by several others. Paid one debt at a time, it needs cash for every payment, even when most of that money is about to come back. Stablecoins "settle in seconds yet still require 100% prefunding" ([Fintech Brainfood](https://www.fintechbrainfood.com/p/netting)). Banks fixed this long ago by netting: on CHIPS, the US dollar network, $1 of funding supports about $26 of payments ([The Clearing House](https://www.theclearinghouse.org/payment-systems/chips)).
@@ -71,6 +73,18 @@ One click starts a real round, with no wallet to install. A desk types plain amo
 - **Documented:** [what was checked, and how](docs/EVIDENCE.md), [why it is built this way](docs/DECISIONS.md), and [what we learned about the tools](docs/CONTEXT.md).
 - **Still missing:** an audit, the Zama Protocol on BNB Chain mainnet, which [Zama plans for 2027](https://www.zama.org/post/zama-developer-program-mainnet-season-6-build-confidential-finance-on-bnb-chain), and a confidential dollar that desks really hold.
 
+## How it uses the Zama Protocol
+Without encryption, the contract would have to read every debt to cancel it. Each step of a round depends on the Zama Protocol:
+
+| Step | What happens to the encrypted numbers | Code |
+|---|---|---|
+| Seal | The browser encrypts a desk's row, and the contract checks the proof that comes with it | [`sdk.encrypt`](https://github.com/benedict-drio/whittle/blob/d291cae/web/src/lib/zama.ts#L58), [`FHE.fromExternal`](https://github.com/benedict-drio/whittle/blob/8f9ef70/contracts/src/NettingHouse.sol#L161) |
+| Match | The two sides of a debt are compared. A debt that differs counts as zero, and nothing public shows it | [`FHE.eq`, `FHE.le`](https://github.com/benedict-drio/whittle/blob/8f9ef70/contracts/src/NettingHouse.sol#L222), [`FHE.select`](https://github.com/benedict-drio/whittle/blob/8f9ef70/contracts/src/NettingHouse.sol#L228) |
+| Net | Each desk's debts are added up, and one side is taken from the other | [`FHE.add`](https://github.com/benedict-drio/whittle/blob/8f9ef70/contracts/src/NettingHouse.sol#L229), [`FHE.gt`, `FHE.sub`](https://github.com/benedict-drio/whittle/blob/8f9ef70/contracts/src/NettingHouse.sol#L241-L244) |
+| Read | Each desk is given permission to decrypt its own result, and does so in the browser | [`FHE.allow`](https://github.com/benedict-drio/whittle/blob/8f9ef70/contracts/src/NettingHouse.sol#L245), [`decryptValues`](https://github.com/benedict-drio/whittle/blob/d291cae/web/src/lib/zama.ts#L126) |
+| Fund | The exact amount moves in a confidential token (ERC-7984) without being shown | [`confidentialTransferFrom`](https://github.com/benedict-drio/whittle/blob/8f9ef70/contracts/src/NettingHouse.sol#L279) |
+| Settle | One yes-or-no answer is decrypted for everyone, and the contract checks Zama's proof of it before it pays | [`FHE.makePubliclyDecryptable`](https://github.com/benedict-drio/whittle/blob/8f9ef70/contracts/src/NettingHouse.sol#L303), [`FHE.checkSignatures`](https://github.com/benedict-drio/whittle/blob/8f9ef70/contracts/src/NettingHouse.sol#L315) |
+
 ## Check it without trusting this page
 
 No wallet and no keys. The first two only read the chain, and all of them need [Foundry](https://getfoundry.sh).
@@ -100,14 +114,25 @@ node scripts/break-rules.ts
 4. **Settle.** Did everyone pay in full? If yes, each desk is paid what it is due. If not by the deadline, everyone is refunded.
 
 ## How it compares
-Private netting is not a new idea. [Cycles](https://cycles.money/prime) offers it to trading firms by invitation, with trusted hardware and zero-knowledge proofs, and what is left over can be settled off its platform. Whittle does the arithmetic on encrypted numbers in the contract, and the same contract moves the money.
+In Whittle, one public contract both nets the debts and moves the money, without being able to read a single amount. We run no server that sees them.
+
+Private netting itself is not a new idea. [Cycles](https://cycles.money/prime) offers it to trading firms by invitation, with trusted hardware and zero-knowledge proofs, and what is left over can be settled off its platform.
 
 ## Known limits
 - One desk can stall a round by not paying. The others get their money back, but lose the time.
 - Paying in a second time suggests to onlookers that a desk was short the first time.
 - All the other desks together can work out one desk's position, because they are its counterparties.
 - Two desks can agree on a debt that never existed. That moves money only between the two of them.
-- Decryption relies on Zama's network to follow the permissions the contract sets.
+- The encrypted sums and the decryption are done by Zama's network. Desks rely on it to follow the permissions the contract sets. Its key nodes [run in secure hardware by default](https://docs.zama.org/protocol/protocol/overview/kms).
+
+## Where things are
+| Folder | What is in it |
+|---|---|
+| [`contracts/`](contracts) | NettingHouse, PracticeTable and their tests |
+| [`web/`](web) | the app, in Next.js |
+| [`e2e/`](e2e) | scripts that play rounds against Zama's live service |
+| [`scripts/`](scripts) | every check in one command, and the script that breaks the rules |
+| [`docs/`](docs) | proofs, decisions and notes on the tools |
 
 ## The app
 `web/` has the landing page and an example round you can play with: sit at any of five desks, change the amounts it can see, and watch what it would pay or receive. The sums are plain arithmetic, done in your browser. **Encrypt this row** encrypts one desk's numbers there with the Zama Protocol and asks the verifier on BSC testnet to judge them. No wallet needed.
