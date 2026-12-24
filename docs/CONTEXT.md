@@ -64,3 +64,9 @@ Gas on Zama's deployed contracts, measured on a fork of BSC testnet: one row 1.4
 - anvil adds 1 gwei to its suggested price, so gas money on a local copy has to be about ten times what testnet needs.
 - On a local copy, a five-desk netting takes 40 s to estimate, because its state is fetched again each time. The same work took about 0.3 s on two public testnet nodes (2.3 s the first time), measured with a read-only call that carried the contract's code.
 - Gas on Zama's deployed contracts for a five-desk round: start a practice round 2.1M, seal one row 1.1M, net everything 7.4M in one transaction.
+
+## Live on BSC testnet, 2026-12-24
+- NettingHouse 0xB179A6bb554E99CcD00d65779de032AF7F76AeeC, PracticeTable 0x3D84833a0Ad4cF21F0796D15af3abBB7f5241275. Both cost 4.5M gas together. `forge verify-contract --verifier sourcify --chain 97` needs no key.
+- Zama's service on our own values: five desks reading a balance 4 to 5 s, five desks reading a position 13 s, the public yes or no with its proof 11 s, two public totals 3.5 s.
+- A practice round spends about 0.0023 test BNB at 0.1 gwei, 0.00025 of it by the server's key. The rest of the 0.0054 it is lent comes back.
+- Zama's public key is a 4.6 MB download that a weak connection can cut off. The SDK reports it as `ENCRYPTION_FAILED` and not retryable, but trying again works.

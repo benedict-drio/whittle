@@ -2,7 +2,14 @@
 
 Firms that owe each other cancel their debts under encryption and move only the difference.
 
-An early build for BNB Smart Chain testnet, using the Zama Protocol. The contract is not deployed yet and has not been audited.
+Live on BNB Smart Chain testnet, using the Zama Protocol. Test money only, and the contracts have not been audited.
+
+| Contract | Address on BSC testnet | Source |
+|---|---|---|
+| NettingHouse | [`0xB179A6bb554E99CcD00d65779de032AF7F76AeeC`](https://testnet.bscscan.com/address/0xB179A6bb554E99CcD00d65779de032AF7F76AeeC) | [exact match](https://repo.sourcify.dev/97/0xB179A6bb554E99CcD00d65779de032AF7F76AeeC) |
+| PracticeTable | [`0x3D84833a0Ad4cF21F0796D15af3abBB7f5241275`](https://testnet.bscscan.com/address/0x3D84833a0Ad4cF21F0796D15af3abBB7f5241275) | [exact match](https://repo.sourcify.dev/97/0x3D84833a0Ad4cF21F0796D15af3abBB7f5241275) |
+
+**A settled round:** five desks owed each other $4,650 and moved $800. Every balance changed exactly as plain netting says. [Every transaction](docs/evidence/round-2.json).
 
 **Try the example round:** https://whittle-zeta.vercel.app/play
 
@@ -25,7 +32,7 @@ Who the members are, when they act, and whether the round settled. Rounds with f
 
 `/try` is a whole round for a visitor with no wallet. One click opens a real round for five desks whose keys stay in the browser. You play desk D, the page plays the others, and you can sit at any desk to see what it can read. `PracticeTable.sol` lends the desks their gas and test dollars, with a daily limit.
 
-`/round` opens a real round from a browser wallet. `/round/<number>` takes it to the end: seal your row, net the round, read what you pay or receive, fund, and settle or cancel. Whole rounds were tested with Rabby on a local chain that runs a readable copy of Zama's contracts, because Zama's service cannot see a local chain. On the public site these pages wait for the contracts to be deployed.
+`/round` opens a real round from a browser wallet. `/round/<number>` takes it to the end: seal your row, net the round, read what you pay or receive, fund, and settle or cancel. A visitor's whole round has been played on BSC testnet with Zama's live service ([round 3](docs/evidence/round-3.json)). Rounds with Rabby were tested on a local chain that runs a readable copy of Zama's contracts. The public site does not use the deployed contracts yet.
 
 ```sh
 cd web
@@ -58,7 +65,7 @@ cd ..
 ./scripts/rehearse.sh   # a whole five-firm round on a local copy of BSC testnet
 ```
 
-Zama cannot decrypt on a local copy, so the rehearsal ends in refunds instead of a settlement. `pnpm round` runs the same round on BSC testnet itself and compares every balance with plain netting. It has not been run yet, because the contract is not deployed.
+Zama cannot decrypt on a local copy, so the rehearsal ends in refunds instead of a settlement. `pnpm round` plays the same round on BSC testnet itself and compares every balance with plain netting. It takes about two minutes. It needs `HOUSE_ADDRESS=0xB179A6bb554E99CcD00d65779de032AF7F76AeeC` and a key with 0.02 test BNB in `.env.local`.
 
 What was checked and how is in [docs/EVIDENCE.md](docs/EVIDENCE.md). Why it is built this way is in [docs/DECISIONS.md](docs/DECISIONS.md).
 

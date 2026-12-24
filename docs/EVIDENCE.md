@@ -4,8 +4,8 @@ Proofs are append-only. Claims are re-checked against live state before anything
 ## Claims
 | # | Claim | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
-| C-1 | Firms that owe each other cancel their debts under encryption and move only the difference | README, site | E-001, E-002 | qualified: local tests and a fork, not yet on testnet | 2026-12-23 |
-| C-2 | Nobody but the two parties can see whether a debt exists or matched | site, as a table of who can read what | E-001 | qualified: membership and timing are public, and calling fund a second time suggests a member was short | 2026-12-23 |
+| C-1 | Firms that owe each other cancel their debts under encryption and move only the difference | README, site | E-001, E-012, E-013 | verified on BSC testnet, with test money | 2026-12-24 |
+| C-2 | Nobody but the two parties can see whether a debt exists or matched | site, as a table of who can read what | E-001, E-009, E-012 | qualified: membership and timing are public, and calling fund a second time suggests a member was short | 2026-12-24 |
 
 ## Proofs
 | # | Date | Shows | Proof |
@@ -21,3 +21,6 @@ Proofs are append-only. Claims are re-checked against live state before anything
 | E-009 | 2026-12-23 | The app takes rounds of 6 and of 16 desks from opening to settlement, with Rabby as one desk. Every desk's balance changes exactly as plain netting says. One debt is sealed with two different amounts: both of its desks can read that it did not match, and every other scripted desk is refused. Run on the same local chain as E-008, so it does not show live encryption or live decryption | `/round`, with the app's chain settings pointed at the local chain |
 | E-010 | 2026-12-24 | A visitor with no wallet plays a whole five-desk round in the app. One click opens it, the page plays the other four desks, the visitor can sit at every desk, and it settles with $4,650 owed and $800 moved. Sitting at desk E shows the debt that did not match, and sitting at desk A does not. Run on the same local chain as E-008, so it does not show live decryption | `/try`, with the app's chain settings pointed at the local chain |
 | E-011 | 2026-12-24 | On a local copy of BSC testnet, a practice round starts in one transaction inside Zama's compute cap (about 2.1M gas), and all five rows are encrypted by Zama's live service and sealed in 13 to 15 seconds. An amount typed for the test appears in none of the page's requests | `/try`, with the app built for the local copy |
+| E-012 | 2026-12-24 | A whole five-desk round settles on BSC testnet with Zama's live service: $4,650 owed, $800 moved, one debt that did not match. Every desk decrypts its own position, the access list lets nobody else read it, and all five balances change exactly as plain netting says. 58 seconds from opening to the last payment | `pnpm round`; [round 2](evidence/round-2.json) |
+| E-013 | 2026-12-24 | In the app, a visitor with no wallet plays a whole round on BSC testnet with live encryption and decryption. All 26 checks pass, among them: desk E sees the debt that did not match and desk A does not, the page shows the two published totals, and unused gas money goes back. The app was served from a local build | `/try`; [round 3](evidence/round-3.json) |
+| E-014 | 2026-12-24 | The source of both deployed contracts matches this repository exactly | Sourcify, chain 97: [NettingHouse](https://repo.sourcify.dev/97/0xB179A6bb554E99CcD00d65779de032AF7F76AeeC), [PracticeTable](https://repo.sourcify.dev/97/0x3D84833a0Ad4cF21F0796D15af3abBB7f5241275) |

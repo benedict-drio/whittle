@@ -125,6 +125,18 @@ async function send<const A extends Abi, F extends ContractFunctionName<A, "nonp
   return confirm(what, await wallet.writeContract(request as never));
 }
 
+/** The first encryption downloads Zama's public key, a large file, so a dropped connection is worth another try. */
+async function whenLoaded<T>(attempt: () => Promise<T>, tries = 5): Promise<T> {
+  try {
+    return await attempt();
+  } catch (error) {
+    if (tries <= 1) throw error;
+    log(`encryption did not load, ${error instanceof Error ? error.name : "unknown error"}: trying again`);
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    return whenLoaded(attempt, tries - 1);
+  }
+}
+
 /** Zama computes just behind the chain, so a fresh value may need a moment before it can be decrypted. */
 async function whenReady<T>(what: string, attempt: () => Promise<T>): Promise<T> {
   const begin = performance.now();
@@ -154,7 +166,27 @@ async function main() {
   console.log(rehearsalUrl ? "Rehearsal on a local copy of BSC testnet" : "Live on BSC testnet");
   console.log(`${N} firms, ${agreed.length} agreed debts worth ${show(gross)}, 1 disputed. Expect ${show(moved)} to move.\n`);
 
-  // 1. Gas and test dollars. Every firm gets the same, whatever it will owe.
+  // One SDK per firm, since each decrypts only its own numbers. Encrypting needs just one of them.
+  const sdks = firms.map((firm) => zamaFor(firm).sdk);
+
+  // 1. Encrypt every row before spending anything. A row is bound to its firm and the contract, not to a round.
+  const rows: EncryptResult[] = [];
+  for (const i of FIRMS.keys()) {
+    const others = [...FIRMS.keys()].filter((j) => j !== i);
+    const values = [...others.map((j) => debtorSays(i, j)), ...others.map((j) => creditorSays(j, i))];
+    rows.push(
+      await whenLoaded(() =>
+        sdks[0]!.encrypt({
+          values: values.map((value) => ({ type: "euint64" as const, value })),
+          contractAddress: house,
+          userAddress: firms[i]!.address,
+        }),
+      ),
+    );
+    log(`${FIRMS[i]} encrypted its row`);
+  }
+
+  // 2. Gas and test dollars. Every firm gets the same, whatever it will owe.
   const wallet = createWalletClient({ account: deployer, chain: bscTestnet, transport });
   // Room for ten million gas at today's price; a firm uses less than half of that.
   const gasEach = (await chain.getGasPrice()) * 10_000_000n;
@@ -185,8 +217,6 @@ async function main() {
   );
   log("firms have gas and test dollars");
 
-  // One SDK per firm, since each decrypts only its own numbers. Encrypting needs just one of them.
-  const sdks = firms.map((firm) => zamaFor(firm).sdk);
   const balances = async () =>
     each(async (i) => {
       const handle = await balanceHandle(firms[i]!.address);
@@ -195,7 +225,7 @@ async function main() {
     });
   const before = rehearsalUrl ? undefined : await whenReady("firms decrypted their starting balances", balances);
 
-  // 2. Open and seal.
+  // 3. Open and seal.
   const opened = await send("open", deployer, {
     address: house,
     abi: houseAbi,
@@ -205,19 +235,6 @@ async function main() {
   const roundId = parseEventLogs({ abi: houseAbi, logs: opened.logs, eventName: "RoundOpened" })[0]!.args.roundId;
   log(`round ${roundId} open`);
 
-  const rows: EncryptResult[] = [];
-  for (const i of FIRMS.keys()) {
-    const others = [...FIRMS.keys()].filter((j) => j !== i);
-    const values = [...others.map((j) => debtorSays(i, j)), ...others.map((j) => creditorSays(j, i))];
-    rows.push(
-      await sdks[0]!.encrypt({
-        values: values.map((value) => ({ type: "euint64" as const, value })),
-        contractAddress: house,
-        userAddress: firms[i]!.address,
-      }),
-    );
-    log(`${FIRMS[i]} encrypted its row`);
-  }
   await each((i) => {
     const { encryptedValues, inputProof } = rows[i]!;
     return send(`seal ${FIRMS[i]}`, firms[i]!, {
@@ -229,13 +246,13 @@ async function main() {
   });
   log("all rows sealed");
 
-  // 3. Net, a few steps per transaction to stay under Zama's compute cap.
+  // 4. Net, a few steps per transaction to stay under Zama's compute cap.
   while ((await readRound(roundId)).phase < Phase.Funding) {
     await send("net", deployer, { address: house, abi: houseAbi, functionName: "net", args: [roundId, 3n] });
   }
   log("netted");
 
-  // 4. Only the firm itself, not the opener or another firm, may read its position.
+  // 5. Only the firm itself, not the opener or another firm, may read its position.
   const seats = await each((i) => readSeat(roundId, i));
   const readers = [...firms, deployer];
   const rights = await each(async (i) => {
@@ -281,12 +298,12 @@ async function main() {
     }
   }
 
-  // 5. Everyone makes the same call, whatever it owes.
+  // 6. Everyone makes the same call, whatever it owes.
   await each((i) => send(`fund ${FIRMS[i]}`, firms[i]!, { address: house, abi: houseAbi, functionName: "fund", args: [roundId] }));
   await send("ask for the outcome", deployer, { address: house, abi: houseAbi, functionName: "requestOutcome", args: [roundId] });
   log("funded, outcome requested");
 
-  // 6. Settle on Zama's signed answer, or in a rehearsal go back out through the refund.
+  // 7. Settle on Zama's signed answer, or in a rehearsal go back out through the refund.
   if (rehearsalUrl) {
     const local = createTestClient({ chain: bscTestnet, transport, mode: "anvil" });
     const grace = await chain.readContract({ address: house, abi: houseAbi, functionName: "SETTLE_GRACE" });
@@ -312,7 +329,7 @@ async function main() {
   expect("every firm was released", released.every(Boolean));
   expect(rehearsalUrl ? "the round ended cancelled" : "the round ended settled", end.phase === (rehearsalUrl ? Phase.Cancelled : Phase.Settled));
 
-  // 7. What actually happened to the money.
+  // 8. What actually happened to the money.
   if (before) {
     const after = await whenReady("firms decrypted their final balances", balances);
     for (const i of FIRMS.keys()) {

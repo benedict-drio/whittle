@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-24T03:16:17.457Z",
+  "chainId": 97,
+  "house": "0xB179A6bb554E99CcD00d65779de032AF7F76AeeC",
+  "roundId": "2",
+  "firms": {
+    "A": "0xa81cC5767bAE925be9C1B21E4A4003B1F1bdf194",
+    "B": "0xe9b8B5f6Bc03cAFc8c4AaC9D567fcBb192db4549",
+    "C": "0xE1a53F86C355424f95EB6B70C6e4e8cFE7a14c4d",
+    "D": "0x06FB102700Ff6476Dc4533Bf0B4944b6e7AEC3C0",
+    "E": "0x90E83C71940663aAF8F0F3c9E193B93258D2F067"
+  },
+  "owedMicroDollars": "4650000000",
+  "movedMicroDollars": "800000000",
+  "seconds": 127,
+  "gasUsed": "20221911",
+  "transactions": [
+    {
+      "what": "mint",
+      "hash": "0x366b2b3c05fca44d9f73724f20a3112390d3d2139be46abc86e438306157db8b",
+      "gas": "52587"
+    },
+    {
+      "what": "approve",
+      "hash": "0xa97dc69fdf54e7a6693fa8083b463c32bcf59cb093bba961836c110a78fc460f",
+      "gas": "46904"
+    },
+    {
+      "what": "wrap A",
+      "hash": "0x7f1a8029e8628523d918e30ecbcd2daff9de9397d3a6290a89715b6e9fd5f988",
+      "gas": "361160"
+    },
+    {
+      "what": "wrap B",
+      "hash": "0xfb6bf61eb75deb5d422f7904187fe562eab6963a0b3889cb1e7da24c29d72c77",
+      "gas": "361160"
+    },
+    {
+      "what": "wrap C",
+      "hash": "0x176e200007e9e643649b1f11aa8ba8f04dfeb587a2bc6a5847d617455aafaad2",
+      "gas": "361160"
+    },
+    {
+      "what": "wrap D",
+      "hash": "0x1aefd2b36d40eb1a7b9574bfc66aa2150a8901b453be2080ce8af384ffe97d69",
+      "gas": "361148"
+    },
+    {
+      "what": "wrap E",
+      "hash": "0x2a99e58710b4f07d8a9e63fd66a863e81a2c3662eadd8d99acdc4390e9a3be80",
+      "gas": "351560"
+    },
+    {
+      "what": "operator B",
+      "hash": "0x128323227727e8966fc637b04078c0dc91f78c4bfc9b02faeddf0c0d2cfa3eaf",
+      "gas": "34110"
+    },
+    {
+      "what": "operator A",
+      "hash": "0x8d98cea64c21f55b3f4def3c90ebfd380f10003103e881719f6c9a0755f771ac",
+      "gas": "34110"
+    },
+    {
+      "what": "operator D",
+      "hash": "0x0dcf3d071d569f075dedce8bb26d89f9bc952b37853ec61f1eb4830b9cabfb00",
+      "gas": "34110"
+    },
+    {
+      "what": "operator C",
+      "hash": "0xbc3b20d4e923365848085152f926b2dc29dedd26f16972dfcec69e659aed7332",
+      "gas": "34110"
+    },
+    {
+      "what": "operator E",
+      "hash": "0xc9d618ba73e286bb2bf83632c961ed9585bd0b00d40e5ede30e7d07505db4ec5",
+      "gas": "34110"
+    },
+    {
+      "what": "open",
+      "hash": "0x9d4524e1564c7f7e8d47b122ca6766eb47b3230707fc8ee7aff82ee5f6c351f8",
+      "gas": "304888"
+    },
+    {
+      "what": "seal A",
+      "hash": "0xcbdb0ba0ad868e4a88d8b95b0cbfc02f66e670666137ffc155bd585d1e009460",
+      "gas": "923490"
+    },
+    {
+      "what": "seal C",
+      "hash": "0x562ece599a6df9e4f144b7fee917eca2b08d7efef8910170a9dd02b7e79a7b22",
+      "gas": "923254"
+    },
+    {
+      "what": "seal D",
+      "hash": "0xbc4c0aa6ba9c8ae08375651c200a80e9e4e614c727d1d61ccefc9a450104e092",
+      "gas": "923244"
+    },
+    {
+      "what": "seal E",
+      "hash": "0xd916cefa141bbf104021319e511ba4306062b6ade2ac5e88d51de845b8b7f914",
+      "gas": "923162"
+    },
+    {
+      "what": "seal B",
+      "hash": "0x874bec5b79997c5db64172cd177ffa5c28e261e91799ecc5fee67ceb2ce0fd7b",
+      "gas": "923396"
+    },
+    {
+      "what": "net",
+      "hash": "0xa8386196acfb3664bc324bc90395ce111d27f8434086f1ca3bfd1ebd63c70fed",
+      "gas": "3295618"
+    },
+    {
+      "what": "net",
+      "hash": "0x38fe10e080a6e890fd192edae9e6cb5e5989bca46ec1ec721ffab3a0820c2e87",
+      "gas": "2623455"
+    },
+    {
+      "what": "net",
+      "hash": "0x465ae948f1177842eb36dc1e923487fff1b8e9ee2c84f16cfea5627f48294f8b",
+      "gas": "1349503"
+    },
+    {
+      "what": "net",
+      "hash": "0x9e1b7068f79e3153534294e9572fce77bad78544e7355cf9b14e382c013094ec",
+      "gas": "505586"
+    },
+    {
+      "what": "fund B",
+      "hash": "0x823f4b92e2169b192a27a690dde15b76c12593524795dd1d7498f1137f6b9c50",
+      "gas": "543612"
+    },
+    {
+      "what": "fund A",
+      "hash": "0x8cd3a82a291a02fd1708cec97be8ec9968427597fc82af7d0dcdc2e3f6587712",
+      "gas": "569017"
+    },
+    {
+      "what": "fund C",
+      "hash": "0xdaf89e771f0b2b6d08f18675be7fb7342329888de5c6f432943e370d4ad65346",
+      "gas": "543612"
+    },
+    {
+      "what": "fund D",
+      "hash": "0x99f83bafdbfcd0acf8b2fa85436966438fb3fe7800258e09c567e56a2623dcd8",
+      "gas": "543616"
+    },
+    {
+      "what": "fund E",
+      "hash": "0x795842102c480fcfb1809ddfbdca5fabf87c554d56c64b74b2dc12e8bcfbc25c",
+      "gas": "543612"
+    },
+    {
+      "what": "ask for the outcome",
+      "hash": "0x42f98db214f20570b5386dd7177732d3a451536d8fcb4f343dfd1d5966cd0ce5",
+      "gas": "247286"
+    },
+    {
+      "what": "settle",
+      "hash": "0x31c9c7b2d38ba75f6c3b7bbd1a1bb0a06bc8a6995ca3dd64c5f902d0baaba021",
+      "gas": "458692"
+    },
+    {
+      "what": "release A",
+      "hash": "0x601c6764d299990fe3749bb116a6f6cadff2cf8a2fb5be3aca4ef16a9f6f669a",
+      "gas": "402127"
+    },
+    {
+      "what": "release B",
+      "hash": "0x24025cb402a98821970f7e2211bf90ae68a88ffed586b576273ac8d8246a3ea3",
+      "gas": "402131"
+    },
+    {
+      "what": "release C",
+      "hash": "0xe355bdf6ac5031490d9802bb9829b631e1a55ba23bd68a9bb1b97cb7065e7ce0",
+      "gas": "402131"
+    },
+    {
+      "what": "release D",
+      "hash": "0x44678a258d74f153004894f005abcd581f9a415c6512fe1167fc8b0c70f4a973",
+      "gas": "402119"
+    },
+    {
+      "what": "release E",
+      "hash": "0x430fbf639d55c6fd1cd243202d19a726f471f989e3752af86a45e1743775e8d9",
+      "gas": "402131"
+    }
+  ]
+}
